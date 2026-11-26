@@ -1,0 +1,28 @@
+.env
+__pycache__/
+venv/
+*.pyc
+.DS_Store
+logs/*
+!logs/.gitkeep
+scratch/*
+!scratch/.gitkeep
+# Pesos de los modelos de audio (se descargan con scripts/fetch_audio_models.py)
+models/*.onnx
+.claude/*
+CLAUDE.md
+# Datos personales de Cami (memoria, tareas, acciones)
+data/cami.db
+
+# Wilson
+.env.*
+!.env.example
+data/*.db
+data/*.db-journal
+data/freeswitch_*
+*.log
+.pytest_cache/
+graphify-out/
+
+# respaldos de drivers del optimizador
+data/driver_backups/

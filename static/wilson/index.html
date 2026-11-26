@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05090d">
+<title>Wilson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05090d;
+    --bg-2: #0a1016;
+    --surface: rgba(255, 255, 255, .032);
+    --surface-2: rgba(255, 255, 255, .055);
+    --surface-3: rgba(255, 255, 255, .085);
+    --border: rgba(255, 255, 255, .07);
+    --border-strong: rgba(255, 255, 255, .13);
+    --text: #eaf0f6;
+    --text-2: #c3cdd8;
+    --muted: #8593a3;
+    --faint: #56626f;
+    --teal: #2dd4bf;
+    --teal-2: #14b8a6;
+    --violet: #a78bfa;
+    --ice: #7dd3fc;
+    --ok: #34d399;
+    --warm: #fbbf24;
+    --hot: #fb923c;
+    --crit: #f43f5e;
+    --lvl: var(--ok);
+    --r-lg: 22px;
+    --r: 16px;
+    --r-sm: 11px;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--text); background: var(--bg); overflow: hidden;
+    font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01";
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1000px 520px at 12% -12%, color-mix(in srgb, var(--lvl) 14%, transparent), transparent 62%),
+      radial-gradient(700px 520px at 100% -5%, rgba(167, 139, 250, .09), transparent 60%),
+      radial-gradient(900px 600px at 40% 115%, rgba(45, 212, 191, .05), transparent 60%);
+    transition: background .8s;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ── Estructura ── */
+  .app { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .topbar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 24px; min-width: 0;
+    border-bottom: 1px solid var(--border); background: rgba(5, 9, 13, .72); backdrop-filter: blur(16px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 3.5px; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; margin-top: -1px; white-space: nowrap; }
+  .spacer { flex: 1; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; color: var(--muted); text-decoration: none;
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .chip.ok { color: var(--teal); }
+  .chip.warn { color: var(--warm); cursor: help; }
+  a.chip:hover { border-color: var(--border-strong); color: var(--text); }
+  #clock { color: var(--muted); font-size: 13px; }
+
+  main { min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 460px); }
+  .dash { min-width: 0; overflow-y: auto; padding: 24px 28px 40px; }
+  .dash-inner { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+
+  .card {
+    min-width: 0; position: relative; border-radius: var(--r-lg); padding: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+  }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; min-width: 0; }
+  .card-head h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .card-head h2 svg.i { width: 15px; height: 15px; color: var(--faint); }
+  .card-head .right { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+
+  /* ── Resumen principal ── */
+  .hero {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 22px 24px;
+    background:
+      radial-gradient(600px 220px at 0% 0%, color-mix(in srgb, var(--lvl) 16%, transparent), transparent 70%),
+      linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border-color: color-mix(in srgb, var(--lvl) 28%, var(--border));
+  }
+  .pulse { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--lvl); }
+  .pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
+  .pulse::after { animation: ripple 2.4s var(--ease) infinite; }
+  .pulse .core { width: 30px; height: 30px; border-radius: 50%; background: currentColor; box-shadow: 0 0 30px currentColor; }
+  .hero h2 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
+  .hero h2 em { font-style: normal; color: var(--lvl); }
+  .hero p { margin: 6px 0 0; color: var(--text-2); font-size: 14px; }
+  .hero .alert-line { margin-top: 8px; color: #fda4af; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .hero-actions { display: flex; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 14px;
+    border: 1px solid var(--border-strong); background: var(--surface-2); font-weight: 600; white-space: nowrap;
+    transition: transform .15s, box-shadow .25s, background .2s, border-color .2s;
+  }
+  .btn:hover { background: var(--surface-3); border-color: rgba(255,255,255,.2); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn.primary {
+    border: 0; color: #03141f;
+    background: linear-gradient(135deg, #e0f2fe, var(--ice) 40%, #38bdf8);
+    box-shadow: 0 10px 30px -6px rgba(56, 189, 248, .55), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary:hover { box-shadow: 0 14px 38px -6px rgba(56, 189, 248, .7), inset 0 1px 0 rgba(255,255,255,.7); }
+  .btn[disabled] { opacity: .5; pointer-events: none; }
+
+  /* ── Medidores ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .gauge-wrap { display: grid; place-items: center; }
+  .gauge-wrap svg { width: 100%; max-width: 200px; overflow: visible; display: block; }
+  .g-track { stroke: rgba(255,255,255,.06); }
+  .g-value { stroke: var(--g, var(--ok)); transition: stroke-dasharray 1s var(--ease), stroke .4s; filter: drop-shadow(0 0 7px var(--g, var(--ok))); }
+  .g-ticks line { stroke: rgba(255,255,255,.16); stroke-width: 1.5; }
+  .g-num { font-family: var(--mono); font-weight: 700; font-size: 44px; fill: var(--text); letter-spacing: -1px; }
+  .g-unit { font-size: 13px; fill: var(--muted); }
+  .g-lvl { font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; fill: var(--g, var(--ok)); }
+  .g-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .kv { padding: 8px 10px; border-radius: var(--r-sm); background: rgba(0,0,0,.22); border: 1px solid var(--border); min-width: 0; }
+  .kv span { display: block; color: var(--muted); font-size: 11.5px; }
+  .kv b { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+
+  /* ── Ventiladores ── */
+  .fans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fan { display: grid; justify-items: center; gap: 6px; padding: 10px 6px 12px; border-radius: var(--r); background: rgba(0,0,0,.2); border: 1px solid var(--border); }
+  .fan svg { width: 72px; height: 72px; overflow: visible; }
+  .fan .ring { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 2; }
+  .fan .blades { transform-origin: 50px 50px; animation: spin var(--spin, 4s) linear infinite; }
+  .fan .blades path { fill: var(--teal); opacity: .9; }
+  .fan .blades path:nth-child(even) { fill: var(--violet); opacity: .85; }
+  .fan .hub { fill: var(--bg-2); stroke: var(--teal); stroke-width: 2.5; }
+  .fan.unknown .blades { opacity: .28; }
+  .fan.stopped .blades { animation-play-state: paused; }
+  .fan .rpm { font-family: var(--mono); font-size: 19px; font-weight: 700; line-height: 1; }
+  .fan .rpm small { font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 3px; font-family: Inter, sans-serif; }
+  .fan .lbl { color: var(--muted); font-size: 12px; }
+  .lock { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: #fde68a; line-height: 1.45; background: rgba(251, 191, 36, .07); border: 1px solid rgba(251, 191, 36, .22); border-radius: var(--r-sm); padding: 10px 12px; }
+  .lock svg.i { width: 16px; height: 16px; margin-top: 1px; color: var(--warm); }
+
+  /* ── Modo ── */
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mode {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; text-align: left;
+    padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--border); background: rgba(0,0,0,.22);
+    transition: border-color .25s, background .25s, box-shadow .25s, transform .15s;
+  }
+  .mode:hover { border-color: var(--border-strong); background: rgba(255,255,255,.04); transform: translateY(-1px); }
+  .mode .ic { grid-row: span 2; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); transition: inherit; }
+  .mode b { font-size: 14px; }
+  .mode span { color: var(--muted); font-size: 12px; }
+  .mode.on { border-color: color-mix(in srgb, var(--teal) 55%, transparent); background: rgba(45, 212, 191, .07); box-shadow: 0 0 0 4px rgba(45, 212, 191, .06); }
+  .mode.on .ic { background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #03201c; box-shadow: 0 8px 22px -6px rgba(45, 212, 191, .7); }
+
+  .fanspeed { margin-top: 14px; padding: 14px 16px; border-radius: var(--r); background: rgba(0,0,0,.22); border: 1px solid var(--border); display: grid; gap: 12px; }
+  .fs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fs-head b { font-size: 14px; } .fs-head small { display: block; color: var(--muted); font-size: 12px; }
+  .fs-val { font-size: 20px; font-weight: 700; color: var(--teal); }
+  .fs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+
+  /* ── Gráfica ── */
+  .range { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(0,0,0,.3); border: 1px solid var(--border); }
+  .range button { border: 0; background: transparent; color: var(--muted); padding: 4px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; }
+  .range button.on { background: var(--surface-3); color: var(--text); }
+  .card-head .range { flex: none; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .legend b { color: var(--text); font-family: var(--mono); font-weight: 600; margin-left: 4px; }
+  .chart-wrap { position: relative; height: 210px; }
+  #chart { width: 100%; height: 100%; display: block; }
+  #tip { position: absolute; pointer-events: none; display: none; padding: 8px 11px; border-radius: 11px; font-size: 12px; background: rgba(8, 13, 19, .96); border: 1px solid var(--border-strong); white-space: nowrap; transform: translate(-50%, -115%); box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  #tip b { font-family: var(--mono); }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--faint); font-size: 13px; padding: 0 24px; }
+
+  /* ── Métricas ── */
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .stat { padding: 14px; border-radius: var(--r); background: rgba(0,0,0,.22); border: 1px solid var(--border); min-width: 0; }
+  .stat .k { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat .v { font-family: var(--mono); font-size: 22px; font-weight: 700; margin: 4px 0 10px; line-height: 1.1; white-space: nowrap; }
+  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 2px; }
+  .stat .sub { color: var(--faint); font-size: 11.5px; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--teal), var(--violet)); transition: width .9s var(--ease); }
+  .bar > span.warn { background: linear-gradient(90deg, var(--hot), var(--crit)); }
+
+  /* ── Sistema ── */
+  .sys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile { padding: 16px; border-radius: var(--r); background: rgba(0,0,0,.22); border: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+  .tile h3 { margin: 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+  .tile h3 svg.i { width: 16px; height: 16px; color: var(--teal); }
+  .tile h3 .right { margin-left: auto; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .bat { display: flex; align-items: center; gap: 14px; }
+  .bat svg { width: 58px; height: 58px; flex: none; }
+  .bat .big { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; }
+  .hint { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.32); border: 1px solid var(--border); }
+  .seg button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 600; transition: background .2s, color .2s; }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #03201c; }
+  .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+  .sw-row small { display: block; color: var(--muted); font-size: 12px; }
+  .switch { position: relative; width: 40px; height: 23px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; border-radius: 99px; background: rgba(255,255,255,.13); cursor: pointer; transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .switch input:checked + span { background: var(--teal-2); }
+  .switch input:checked + span::after { transform: translateX(17px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .slider { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px; gap: 10px; align-items: center; }
+  .slider svg.i { width: 17px; height: 17px; color: var(--muted); }
+  .slider .val { font-family: var(--mono); font-size: 12.5px; text-align: right; color: var(--text-2); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--teal) var(--p, 50%), rgba(255,255,255,.1) var(--p, 50%)); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(45, 212, 191, .25); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; }
+  .icon-row { display: flex; gap: 6px; }
+  .ibtn { width: 36px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+  .ibtn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+  .ibtn svg.i { width: 16px; height: 16px; }
+  .ibtn.on { border-color: rgba(244, 63, 94, .5); color: #fda4af; }
+  .mini { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .mini:hover { background: var(--surface-3); }
+  .drive { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 12.5px; }
+  .drive b { font-family: var(--mono); }
+  .lbl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .lbl-row .num { font-size: 12.5px; color: var(--text-2); }
+  .watts-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .kb-color { display: flex; gap: 10px; align-items: center; }
+  .kb-color input[type=color] { width: 40px; height: 34px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: none; cursor: pointer; flex: none; }
+  .kb-color .seg { flex: 1; }
+  .swatches { display: flex; gap: 6px; }
+  .swatches button { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); padding: 0; }
+  .swatches button:hover { border-color: #fff; }
+  .diag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .dlist li { font-size: 12.5px; line-height: 1.45; color: var(--text-2); padding-left: 12px; border-left: 2px solid var(--border-strong, rgba(255,255,255,.18)); }
+  .dlist li.bad { border-left-color: var(--crit); }
+  .dlist li.warn { border-left-color: var(--warm); }
+  .dlist li b { color: var(--text); font-weight: 600; }
+  .dlist li small { display: block; color: var(--muted); }
+  .verdict { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .verdict.bad { color: #fda4af; }
+  .spark { width: 100%; height: 42px; display: block; }
+  .bt-row { display: flex; justify-content: space-between; font-size: 13px; }
+  .bt-row b { font-family: var(--mono); }
+  @media (max-width: 900px) { .diag { grid-template-columns: minmax(0, 1fr); } }
+
+  .advice { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .advice li { display: flex; gap: 12px; align-items: flex-start; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+  .advice li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+
+  /* ── Chat ── */
+  .chat { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); background: linear-gradient(180deg, rgba(10, 16, 22, .7), rgba(5, 9, 13, .85)); backdrop-filter: blur(12px); }
+  .chat-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .orb { width: 38px; height: 38px; border-radius: 50%; flex: none; position: relative; background: conic-gradient(from 0deg, var(--teal), var(--violet), var(--ice), var(--teal)); animation: spin 9s linear infinite; box-shadow: 0 0 22px rgba(45, 212, 191, .4); }
+  .orb::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1f3d44, #061015 70%); }
+  .orb.thinking { animation-duration: 1.3s; }
+  .orb.listening { animation-duration: .9s; background: conic-gradient(from 0deg, var(--crit), var(--hot), var(--crit)); box-shadow: 0 0 30px rgba(244, 63, 94, .6); }
+  .orb.speaking { animation-duration: 2.4s; box-shadow: 0 0 34px rgba(167, 139, 250, .6); }
+  .chat-head h3 { margin: 0; font-size: 14.5px; }
+  #status { color: var(--muted); font-size: 12px; }
+  .toggles { margin-left: auto; display: flex; gap: 14px; }
+  .tgl { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; cursor: pointer; user-select: none; white-space: nowrap; }
+  .tgl input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .tgl .sw { width: 30px; height: 18px; border-radius: 99px; background: rgba(255,255,255,.13); position: relative; transition: background .2s; }
+  .tgl .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+  .tgl input:checked + .sw { background: var(--teal-2); }
+  .tgl input:checked + .sw::after { transform: translateX(12px); }
+  .tgl input:checked ~ span { color: var(--text); }
+  #closeChat { display: none; }
+
+  #log { flex: 1; min-height: 0; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .welcome { margin: auto 0; display: grid; justify-items: center; text-align: center; gap: 14px; padding: 20px 6px; }
+  .welcome .orb { width: 74px; height: 74px; }
+  .welcome .orb::after { inset: 5px; }
+  .welcome h4 { margin: 4px 0 0; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+  .welcome p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 320px; }
+  .suggest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 6px; }
+  .suggest button { display: flex; align-items: center; gap: 9px; text-align: left; border: 1px solid var(--border); background: var(--surface); padding: 11px 12px; border-radius: 13px; font-size: 13px; color: var(--text-2); transition: border-color .2s, background .2s, transform .15s; }
+  .suggest button:hover { border-color: rgba(45, 212, 191, .5); background: rgba(45, 212, 191, .06); transform: translateY(-1px); }
+  .suggest svg.i { width: 16px; height: 16px; color: var(--teal); }
+
+  .msg { max-width: 88%; padding: 11px 15px; border-radius: 17px; white-space: pre-wrap; word-wrap: break-word; animation: rise .3s var(--ease); line-height: 1.55; font-size: 14px; }
+  .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); border-top-left-radius: 6px; color: var(--text); }
+  .msg.me { align-self: flex-end; color: #032019; font-weight: 500; background: linear-gradient(135deg, #99f6e4, var(--teal) 60%, var(--teal-2)); border-top-right-radius: 6px; }
+  .msg.err { color: #fda4af; border-color: rgba(244, 63, 94, .35); }
+  .msg a { color: var(--teal); }
+  .msg code { font-family: var(--mono); font-size: 12.5px; background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; }
+  .typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 18px 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); padding: 6px 11px; border-radius: 999px; font-size: 12.5px; }
+  .chips button:hover { border-color: var(--teal); }
+
+  form { padding: 8px 18px 18px; }
+  .inputbox { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px; border-radius: 18px; background: rgba(0,0,0,.4); border: 1px solid var(--border-strong); transition: border-color .2s, box-shadow .2s; }
+  .inputbox:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(45, 212, 191, .12); }
+  #text { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; padding: 9px 0; }
+  #text::placeholder { color: var(--faint); }
+  .cbtn { flex: none; width: 40px; height: 40px; border-radius: 13px; border: 0; display: grid; place-items: center; background: var(--surface-2); transition: background .2s, transform .15s; }
+  .cbtn:hover { background: var(--surface-3); }
+  .cbtn.send { background: linear-gradient(135deg, #99f6e4, var(--teal-2)); color: #032019; }
+  .cbtn.send:hover { transform: scale(1.05); }
+  #mic.on { background: var(--crit); color: #fff; animation: ringpulse 1.2s infinite; }
+  .kbd-hint { text-align: center; color: var(--faint); font-size: 11.5px; margin-top: 8px; }
+
+  /* ── Botón flotante del chat (móvil) ── */
+  #fab { display: none; }
+
+  /* ── Avisos ── */
+  #toasts { position: fixed; left: 24px; bottom: 24px; display: grid; gap: 8px; z-index: 80; }
+  .toast { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; max-width: 380px; background: rgba(10, 16, 22, .97); border: 1px solid var(--border-strong); box-shadow: 0 24px 50px rgba(0,0,0,.55); animation: rise .3s var(--ease); font-size: 13.5px; }
+  .toast::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  .toast.bad::before { background: var(--warm); box-shadow: 0 0 10px var(--warm); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes blink { 50% { opacity: .25; } }
+  @keyframes ripple { from { transform: scale(1); opacity: .5; } to { transform: scale(1.6); opacity: 0; } }
+  @keyframes ringpulse { 0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, .55); } 100% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.14); }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 1280px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1080px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .chat {
+      position: fixed; inset: 0; z-index: 60; border-left: 0; transform: translateY(100%); visibility: hidden;
+      transition: transform .4s var(--ease), visibility .4s; background: var(--bg);
+    }
+    body.chat-open .chat { transform: none; visibility: visible; }
+    #closeChat { display: grid; }
+    #fab {
+      display: flex; position: fixed; right: 18px; bottom: 18px; z-index: 50; align-items: center; gap: 10px;
+      padding: 8px 18px 8px 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: rgba(10, 16, 22, .92); backdrop-filter: blur(12px); font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    }
+    #fab .orb { width: 34px; height: 34px; }
+    .dash { padding-bottom: 100px; }
+  }
+  @media (max-width: 760px) {
+    .topbar { padding: 10px 16px; gap: 8px; }
+    .brand small, #clock, #google { display: none; }
+    .dash { padding: 16px 16px 100px; }
+    .dash-inner { gap: 14px; }
+    .card { padding: 16px; border-radius: 20px; }
+    .hero { grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; padding: 18px; }
+    .hero-actions { grid-column: 1 / -1; }
+    .hero-actions .btn { flex: 1; }
+    .pulse { width: 48px; height: 48px; } .pulse .core { width: 22px; height: 22px; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 .fans-card { grid-column: 1 / -1; }
+    .g-num { font-size: 40px; }
+    .g-meta { grid-template-columns: 1fr; }
+    .modes { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sys { grid-template-columns: minmax(0, 1fr); }
+    .suggest { grid-template-columns: 1fr; }
+    #toasts { left: 16px; right: 16px; bottom: 84px; }
+    .toast { max-width: none; }
+  }
+  @media (max-width: 400px) {
+    .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .toggles { gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<!-- Iconos (trazos estilo Lucide) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M19 9h3M19 15h3M2 9h3M2 15h3"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M15 10h3M15 14h3M6 18v3M10 18v3"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><path d="M10.8 4.9C9.6 3.7 10 2 12 2c4 0 4.7 3.6 2.2 6.2M19.1 13.2c1.2 1.2.8 2.8-1.1 2.8-4 0-4.7-3.6-2.2-6.2M13.2 19.1c-1.2 1.2-2.8.8-2.8-1.1 0-4 3.6-4.7 6.2-2.2M4.9 10.8C3.7 9.6 2 10 2 12c0 4 3.6 4.7 6.2 2.2"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-kb" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m19 20-10-8 10-8v16zM5 19V5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4zM19 5v14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 20 0M12 20h.01"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/></symbol>
+  <symbol id="i-turtle" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="fanArt" viewBox="0 0 100 100">
+    <circle class="ring" cx="50" cy="50" r="46"/>
+    <g class="blades">
+      <path d="M50 50C43 33 49 12 64 12c8 13-1 29-14 38Z"/>
+      <path d="M50 50C43 33 49 12 64 12c8 13-1 29-14 38Z" transform="rotate(72 50 50)"/>
+      <path d="M50 50C43 33 49 12 64 12c8 13-1 29-14 38Z" transform="rotate(144 50 50)"/>
+      <path d="M50 50C43 33 49 12 64 12c8 13-1 29-14 38Z" transform="rotate(216 50 50)"/>
+      <path d="M50 50C43 33 49 12 64 12c8 13-1 29-14 38Z" transform="rotate(288 50 50)"/>
+    </g>
+    <circle class="hub" cx="50" cy="50" r="9"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="orb" style="width:30px;height:30px;animation-duration:14s"></div>
+      <div><h1>WILSON</h1><small>Guardián térmico</small></div>
+    </div>
+    <div class="spacer"></div>
+    <a class="chip" href="/wilson/optimizer" title="Limpieza, drivers, mantenimientos y reportes">Optimizador</a>
+    <span id="adminChip" class="chip"></span>
+    <a id="google" class="chip" href="/google/connect" hidden>Conectar Google</a>
+    <span id="clock" class="num"></span>
+  </header>
+
+  <main>
+    <!-- ═══════════ PANEL ═══════════ -->
+    <section class="dash"><div class="dash-inner">
+
+      <div class="card hero" id="hero">
+        <div class="pulse"><div class="core"></div></div>
+        <div style="min-width:0">
+          <h2 id="heroTitle">Leyendo sensores…</h2>
+          <p id="heroSub">Un momento.</p>
+          <div class="alert-line" id="heroAlert" hidden><svg class="i"><use href="#i-alert"/></svg><span></span></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" data-a="cool" title="Ventiladores en Turbo + CPU al 99% (sin turbo boost)"><svg class="i"><use href="#i-snow"/></svg>Enfriar</button>
+          <button class="btn" data-a="normal" title="Equilibrado + CPU al 100%"><svg class="i"><use href="#i-undo"/></svg>Normal</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" id="cpuCard">
+          <div class="card-head"><h2><svg class="i"><use href="#i-cpu"/></svg>Procesador</h2><span class="right" id="cpuSrc"></span></div>
+          <div class="gauge-wrap"><svg viewBox="0 0 200 172"></svg></div>
+          <div class="g-meta">
+            <div class="kv"><span>Carga</span><b id="cpuLoad">—</b></div>
+            <div class="kv"><span>Límite</span><b id="cpuLimit">—</b></div>
+          </div>
+        </div>
+        <div class="card" id="gpuCard">
+          <div class="card-head"><h2><svg class="i"><use href="#i-gpu"/></svg>Gráfica</h2><span class="right">RTX 2050</span></div>
+          <div class="gauge-wrap"><svg viewBox="0 0 200 172"></svg></div>
+          <div class="g-meta">
+            <div class="kv"><span>Uso</span><b id="gpuLoad">—</b></div>
+            <div class="kv"><span>Consumo</span><b id="gpuW">—</b></div>
+          </div>
+        </div>
+        <div class="card fans-card">
+          <div class="card-head"><h2><svg class="i"><use href="#i-fan"/></svg>Ventiladores</h2><span class="right" id="modeTxt"></span></div>
+          <div class="fans">
+            <div class="fan unknown" id="fanCpu"><svg><use href="#fanArt"/></svg><div class="rpm">—</div><div class="lbl">CPU</div></div>
+            <div class="fan unknown" id="fanGpu"><svg><use href="#fanArt"/></svg><div class="rpm">—</div><div class="lbl">GPU</div></div>
+          </div>
+          <div class="lock" id="lock" hidden><svg class="i"><use href="#i-lock"/></svg><span id="lockTxt">No pude conectar con el control de ventiladores.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg class="i"><use href="#i-sliders"/></svg>Modo de ventiladores</h2><span class="right" id="modeHint"></span></div>
+        <div class="modes" id="modes">
+          <button class="mode" data-a="silencioso"><span class="ic"><svg class="i"><use href="#i-moon"/></svg></span><b>Silencioso</b><span>Menos ruido y consumo</span></button>
+          <button class="mode" data-a="equilibrado"><span class="ic"><svg class="i"><use href="#i-gauge"/></svg></span><b>Equilibrado</b><span>Modo de fábrica</span></button>
+          <button class="mode" data-a="turbo"><span class="ic"><svg class="i"><use href="#i-wind"/></svg></span><b>Turbo</b><span>Máxima refrigeración</span></button>
+        </div>
+        <div class="fanspeed">
+          <div class="fs-head"><div><b>Velocidad mínima</b><small>Curva personalizada · nunca baja de la de fábrica</small></div>
+            <span class="fs-val num" id="fsVal">Auto</span></div>
+          <div class="fs-row">
+            <input type="range" id="fs" min="20" max="100" step="5" value="60" aria-label="Velocidad mínima de los ventiladores">
+            <button class="mini" id="fsAuto">Auto</button>
+            <button class="mini" id="fsMax">Máximo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg class="i"><use href="#i-chart"/></svg>Temperaturas</h2>
+          <span class="right range" id="range"><button data-m="30">30 min</button><button data-m="120">2 h</button><button data-m="1440">24 h</button></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--teal)"></i>CPU<b id="lgCpu"></b></span>
+          <span><i style="background:var(--violet)"></i>GPU<b id="lgGpu"></b></span>
+          <span><i style="background:var(--crit);opacity:.6"></i>Zona caliente ≥ 85°</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart"></canvas>
+          <div id="tip"></div>
+          <div class="empty" id="chartEmpty" hidden>Reuniendo datos… el monitor guarda una lectura cada 30 segundos.</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Carga CPU</div><div class="v" id="sCpu">—</div><div class="bar"><span id="bCpu"></span></div></div>
+        <div class="stat"><div class="k">Memoria RAM</div><div class="v" id="sRam">—</div><div class="bar"><span id="bRam"></span></div><div class="sub" id="ramSub"></div></div>
+        <div class="stat"><div class="k">Uso GPU</div><div class="v" id="sGpu">—</div><div class="bar"><span id="bGpu"></span></div></div>
+        <div class="stat"><div class="k">Límite CPU</div><div class="v" id="sLim">—</div><div class="bar"><span id="bLim"></span></div><div class="sub" id="boostTxt"></div></div>
+        <div class="stat"><div class="k">Batería</div><div class="v" id="sBat">—</div><div class="bar"><span id="bBat"></span></div><div class="sub" id="plugTxt"></div></div>
+        <div class="stat"><div class="k">Consumo GPU</div><div class="v" id="sW">—</div><div class="bar"><span id="bW"></span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg class="i"><use href="#i-wrench"/></svg>Sistema</h2><span class="right" id="profileTxt"></span></div>
+        <div class="sys">
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-bat"/></svg>Batería<span class="right" id="batVerdict"></span></h3>
+            <div class="bat">
+              <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/>
+                <circle id="batRing" cx="18" cy="18" r="15.5" fill="none" stroke="var(--teal)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1s var(--ease)"/></svg>
+              <div><div class="big" id="batHealth">—</div><div class="hint" id="batHint">Salud de la batería</div></div>
+            </div>
+            <div>
+              <div class="hint" style="margin-bottom:6px">Tope de carga · frena el desgaste si pasas enchufado</div>
+              <div class="seg" id="batLimit"><button data-v="60">60 %</button><button data-v="80">80 %</button><button data-v="100">100 %</button></div>
+              <div class="sw-row" style="margin-top:10px"><div>Modo viaje<small id="tripHint">Carga al 100 % y vuelve sola al tope al regresar</small></div>
+                <label class="switch"><input type="checkbox" id="tripSw"><span></span></label></div>
+            </div>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-zap"/></svg>Automático</h3>
+            <div class="sw-row"><div>Perfiles automáticos<small id="profilesHint">Juego → Turbo · Batería → Silencioso</small></div>
+              <label class="switch"><input type="checkbox" id="profilesSw"><span></span></label></div>
+            <div class="sw-row"><div>Avisar si se calienta<small id="channelsTxt"></small></div>
+              <label class="switch"><input type="checkbox" id="notifySw"><span></span></label></div>
+            <div class="sw-row"><div>Modo juego<small>Turbo · RTX encendida · 144 Hz · cierra lo pesado de fondo</small></div>
+              <label class="switch"><input type="checkbox" id="gameSw"><span></span></label></div>
+            <div class="sw-row"><div>Informe semanal<small id="weeklyHint">Domingos 20:00 · Windows y celular</small></div>
+              <label class="switch"><input type="checkbox" id="weeklySw"><span></span></label></div>
+            <div class="icon-row">
+              <button class="mini" id="testAlert"><svg class="i" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px"><use href="#i-bell"/></svg>Probar aviso</button>
+              <button class="mini" id="weeklySend">Enviar informe ahora</button>
+            </div>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-gpu"/></svg>Energía y gráfica<span class="right" id="powerTxt"></span></h3>
+            <div>
+              <div class="lbl-row"><span class="hint">Gráfica RTX · Eco la apaga y ahorra mucha batería</span></div>
+              <div class="seg" id="gpuSeg"><button data-v="1">Eco</button><button data-v="0">Encendida</button><button data-v="2">Auto</button></div>
+            </div>
+            <div>
+              <div class="lbl-row"><span class="hint">Pantalla</span></div>
+              <div class="seg" id="hzSeg"><button data-v="60">60 Hz</button><button data-v="144">144 Hz</button><button data-v="0">Auto</button></div>
+            </div>
+            <div>
+              <div class="lbl-row"><span class="hint">Potencia del procesador · menos watts = más fresco</span><span class="num" id="wattsV">Auto</span></div>
+              <div class="watts-row"><input type="range" id="watts" min="15" max="54" step="1" value="35" aria-label="Watts del procesador"><button class="mini" id="wattsAuto">Auto</button></div>
+            </div>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-vol"/></svg>Audio y pantalla</h3>
+            <div class="slider"><svg class="i"><use href="#i-vol"/></svg><input type="range" id="vol" min="0" max="100" aria-label="Volumen"><span class="val" id="volV">—</span></div>
+            <div class="slider"><svg class="i"><use href="#i-sun"/></svg><input type="range" id="bri" min="0" max="100" aria-label="Brillo"><span class="val" id="briV">—</span></div>
+            <div class="icon-row" style="justify-content:space-between">
+              <button class="ibtn" id="muteBtn" title="Silenciar"><svg class="i"><use href="#i-mute"/></svg></button>
+              <div class="icon-row">
+                <button class="ibtn" data-media="0" title="Anterior"><svg class="i"><use href="#i-prev"/></svg></button>
+                <button class="ibtn" data-media="1" title="Reproducir / pausa"><svg class="i"><use href="#i-play"/></svg></button>
+                <button class="ibtn" data-media="2" title="Siguiente"><svg class="i"><use href="#i-next"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-kb"/></svg>Luz del teclado<span class="right" id="kbTxt"></span></h3>
+            <div class="seg" id="kb"><button data-v="0">Off</button><button data-v="1">Baja</button><button data-v="2">Media</button><button data-v="3">Alta</button></div>
+            <div class="kb-color">
+              <input type="color" id="kbColor" value="#ff0000" aria-label="Color del teclado">
+              <div class="seg" id="kbFx"><button data-v="fijo" class="on">Fijo</button><button data-v="respirar">Respirar</button><button data-v="ciclo">Arcoíris</button></div>
+            </div>
+            <div class="swatches" id="swatches">
+              <button style="background:#ff0000" data-c="#ff0000" title="Rojo"></button><button style="background:#ff5000" data-c="#ff5000" title="Naranja"></button>
+              <button style="background:#ffd000" data-c="#ffd000" title="Amarillo"></button><button style="background:#00ff00" data-c="#00ff00" title="Verde"></button>
+              <button style="background:#00e0b0" data-c="#00e0b0" title="Turquesa"></button><button style="background:#00b4ff" data-c="#00b4ff" title="Celeste"></button>
+              <button style="background:#0000ff" data-c="#0000ff" title="Azul"></button><button style="background:#8000ff" data-c="#8000ff" title="Morado"></button>
+              <button style="background:#ff1493" data-c="#ff1493" title="Rosa"></button><button style="background:#ffffff" data-c="#ffffff" title="Blanco"></button>
+            </div>
+            <h3 style="margin-top:4px"><svg class="i"><use href="#i-drive"/></svg>Almacenamiento</h3>
+            <div id="drives" style="display:grid;gap:9px"></div>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-lock"/></svg>Privacidad</h3>
+            <div class="sw-row"><div>Cámara<small id="camTxt">Permitida</small></div>
+              <label class="switch"><input type="checkbox" id="camSw"><span></span></label></div>
+            <div class="sw-row"><div>Micrófono<small id="micTxt">Permitido</small></div>
+              <label class="switch"><input type="checkbox" id="micSw"><span></span></label></div>
+            <h3 style="margin-top:4px"><svg class="i"><use href="#i-bat"/></svg>Bluetooth<span class="right"><button class="mini" id="btRefresh">Revisar</button></span></h3>
+            <div id="btList" class="hint">Pulsa Revisar para ver la batería de audífonos, mouse o controles.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg class="i"><use href="#i-alert"/></svg>Diagnóstico</h2><span class="right"><button class="mini" id="crashRefresh">Actualizar</button></span></div>
+        <div class="diag">
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-alert"/></svg>Caídas y pantallazos · 30 días</h3>
+            <div class="verdict" id="crashVerdict">Leyendo el Visor de eventos…</div>
+            <ul class="dlist" id="crashList"></ul>
+          </div>
+          <div class="tile">
+            <h3><svg class="i"><use href="#i-bat"/></svg>Desgaste de la batería<span class="right" id="trendTxt"></span></h3>
+            <svg class="spark" id="spark" viewBox="0 0 300 42" preserveAspectRatio="none"></svg>
+            <div class="hint" id="trendHint">Guardo la salud una vez al día.</div>
+            <h3 style="margin-top:4px"><svg class="i"><use href="#i-moon"/></svg>Suspendido con batería<span class="right" id="sleepTxt"></span></h3>
+            <div class="hint" id="sleepHint">Aún sin mediciones: se registra cuando el PC duerme desenchufado.</div>
+          </div>
+          <div class="tile" style="grid-column:1/-1">
+            <h3><svg class="i"><use href="#i-list"/></svg>Actividad con el PC sin usar · 7 días</h3>
+            <ul class="dlist" id="bgList"><li>Nada sospechoso.</li></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg class="i"><use href="#i-bulb"/></svg>Recomendaciones</h2></div>
+        <ul class="advice" id="advice"><li>Leyendo sensores…</li></ul>
+      </div>
+    </div></section>
+
+    <!-- ═══════════ CHAT ═══════════ -->
+    <section class="chat" id="chat" aria-label="Chat con Wilson">
+      <div class="chat-head">
+        <div id="orb" class="orb"></div>
+        <div><h3>Wilson</h3><div id="status">Listo</div></div>
+        <div class="toggles">
+          <label class="tgl" title="Escucha continua: di «Wilson» y tu pregunta (Chrome/Edge)"><input type="checkbox" id="wake"><span class="sw"></span><span>Oye Wilson</span></label>
+          <label class="tgl"><input type="checkbox" id="speak" checked><span class="sw"></span><span>Voz</span></label>
+        </div>
+        <button class="cbtn" id="closeChat" title="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="log">
+        <div class="welcome" id="welcome">
+          <div class="orb"></div>
+          <h4>Hola, soy Wilson</h4>
+          <p>Vigilo la temperatura de tu PC y lo controlo por ti. Pregúntame o elige una opción.</p>
+          <div class="suggest">
+            <button data-q="¿Se está calentando?"><svg class="i"><use href="#i-thermo"/></svg>¿Se está calentando?</button>
+            <button data-q="Resumen de la última hora"><svg class="i"><use href="#i-chart"/></svg>Resumen de la última hora</button>
+            <button data-q="¿Por qué está lento?"><svg class="i"><use href="#i-turtle"/></svg>¿Por qué está lento?</button>
+            <button data-q="¿Qué está consumiendo más?"><svg class="i"><use href="#i-list"/></svg>¿Qué consume más?</button>
+            <button data-q="Informe de mantenimiento"><svg class="i"><use href="#i-wrench"/></svg>Informe de mantenimiento</button>
+            <button data-q="¿Cómo está el internet?"><svg class="i"><use href="#i-wifi"/></svg>¿Cómo está el internet?</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" id="chips" hidden>
+        <button>¿Se está calentando?</button><button>Enfríalo</button><button>¿Qué consume más?</button>
+        <button>Resumen de hoy</button><button>¿Cómo está la batería?</button><button>Limpia los temporales</button>
+      </div>
+      <form id="form">
+        <div class="inputbox">
+          <input id="text" autocomplete="off" placeholder="Pregúntale a Wilson…" aria-label="Mensaje">
+          <button type="button" id="mic" class="cbtn" title="Hablar (barra espaciadora)"><svg class="i"><use href="#i-mic"/></svg></button>
+          <button class="cbtn send" title="Enviar"><svg class="i"><use href="#i-send"/></svg></button>
+        </div>
+        <div class="kbd-hint">Barra espaciadora para hablar · Enter para enviar</div>
+      </form>
+    </section>
+  </main>
+</div>
+<button id="fab"><span class="orb"></span>Habla con Wilson</button>
+<div id="toasts" role="status"></div>
+
+<script>
+const PROJECT = "wilson", USER = "jefer";
+const $ = (id) => document.getElementById(id);
+const LEVEL_COLOR = { "normal": "#34d399", "tibio": "#fbbf24", "caliente": "#fb923c", "crítico": "#f43f5e" };
+const LEVEL_LABEL = { "normal": "Normal", "tibio": "Tibio", "caliente": "Caliente", "crítico": "Crítico" };
+const HERO = {
+  "normal": ["Tu PC está <em>fresco</em>", "Todo en orden; no hace falta hacer nada."],
+  "tibio": ["Tu PC está <em>tibio</em>", "Nada grave, pero lo vigilo de cerca."],
+  "caliente": ["Tu PC está <em>caliente</em>", "Te recomiendo enfriarlo."],
+  "crítico": ["Tu PC está <em>muy caliente</em>", "Enfríalo ya para proteger el procesador."],
+};
+const MODE_HINT = { silencioso: "Menos ruido, menos potencia", equilibrado: "Balance entre ruido y temperatura", turbo: "Máxima refrigeración" };
+let conversationId = null, recorder = null, chunks = [], player = null, rangeMin = 30, series = [];
+try { conversationId = localStorage.getItem("wilson_conv"); } catch {}
+try { rangeMin = +localStorage.getItem("wilson_range") || 30; } catch {}
+
+// ── Utilidades ──
+const num = (v, d = 0) => (v === null || v === undefined || isNaN(v)) ? null : Number(v).toFixed(d);
+function setBar(id, pct, warnAt) {
+  const el = $(id); const p = Math.max(0, Math.min(100, pct || 0));
+  el.style.width = p + "%"; el.classList.toggle("warn", warnAt !== undefined && p >= warnAt);
+}
+function toast(text, kind = "ok") {
+  const el = document.createElement("div");
+  el.className = "toast " + kind; el.textContent = text;
+  $("toasts").appendChild(el);
+  setTimeout(() => { el.style.transition = "opacity .4s"; el.style.opacity = 0; setTimeout(() => el.remove(), 400); }, 4500);
+}
+function tickClock() { $("clock").textContent = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }); }
+tickClock(); setInterval(tickClock, 15000);
+
+// ── Medidores (arco de 270°) ──
+function buildGauge(svg) {
+  const ticks = Array.from({ length: 8 }, (_, i) => {
+    const a = (135 + i * (270 / 7)) * Math.PI / 180;
+    return `<line x1="${100 + 70 * Math.cos(a)}" y1="${92 + 70 * Math.sin(a)}" x2="${100 + 64 * Math.cos(a)}" y2="${92 + 64 * Math.sin(a)}"/>`;
+  }).join("");
+  svg.innerHTML = `
+    <g transform="rotate(135 100 92)">
+      <circle class="g-track" cx="100" cy="92" r="80" fill="none" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100"/>
+      <circle class="g-value" cx="100" cy="92" r="80" fill="none" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+    </g>
+    <g class="g-ticks">${ticks}</g>
+    <text class="g-num" x="100" y="102" text-anchor="middle">—</text>
+    <text class="g-unit" x="100" y="124" text-anchor="middle">°C</text>
+    <text class="g-lvl" x="100" y="166" text-anchor="middle"></text>`;
+}
+function setGauge(card, temp, level) {
+  const pct = temp === null ? 0 : Math.max(0, Math.min(1, (temp - 30) / 70));
+  card.style.setProperty("--g", LEVEL_COLOR[level] || LEVEL_COLOR.normal);
+  card.querySelector(".g-value").setAttribute("stroke-dasharray", `${(75 * pct).toFixed(2)} 100`);
+  card.querySelector(".g-num").textContent = temp === null ? "—" : Math.round(temp);
+  card.querySelector(".g-lvl").textContent = temp === null ? "sin dato" : (LEVEL_LABEL[level] || level);
+}
+buildGauge($("cpuCard").querySelector(".gauge-wrap svg"));
+buildGauge($("gpuCard").querySelector(".gauge-wrap svg"));
+
+// Los estilos no atraviesan <use>: se copia el dibujo dentro de cada ventilador
+document.querySelectorAll(".fan svg").forEach((s) => { s.setAttribute("viewBox", "0 0 100 100"); s.innerHTML = $("fanArt").innerHTML; });
+
+function setFan(el, rpm, control) {
+  const known = control && rpm !== null && rpm !== undefined;
+  el.classList.toggle("unknown", !known);
+  el.classList.toggle("stopped", known && rpm === 0);
+  el.style.setProperty("--spin", (known ? Math.max(.22, 2.4 - rpm / 2300) : 7) + "s");
+  el.querySelector(".rpm").innerHTML = known ? `${rpm.toLocaleString("es-CO")}<small>RPM</small>` : "—";
+}
+function setMode(mode) {
+  document.querySelectorAll("#modes .mode").forEach((b) => b.classList.toggle("on", b.dataset.a === mode));
+  $("modeTxt").textContent = mode ? "Modo " + mode : "";
+  $("modeHint").textContent = mode ? MODE_HINT[mode] || "" : "";
+}
+
+// ── Lectura de sensores ──
+async function refreshHw() {
+  let d;
+  try { d = await (await fetch("/wilson/hw")).json(); }
+  catch { $("heroTitle").textContent = "Sin conexión con Wilson"; $("heroSub").textContent = "¿Sigue abierta la ventana de start_wilson.bat?"; return; }
+  const lvl = d.level || "normal", color = LEVEL_COLOR[lvl];
+  document.documentElement.style.setProperty("--lvl", color);
+
+  const [title, sub] = HERO[lvl] || HERO.normal;
+  $("heroTitle").innerHTML = title;
+  const g = d.gpu || {};
+  $("heroSub").textContent = `CPU ${num(d.cpu?.c) ?? "—"} °C · GPU ${num(g.c) ?? "—"} °C · ${sub}`;
+  const hot = (d.alerts || []).find((a) => a.level === "crítico" || a.level === "caliente");
+  $("heroAlert").hidden = !hot;
+  if (hot) $("heroAlert").querySelector("span").textContent = `Alerta ${hot.ts.slice(11, 16)}: ${hot.message}`;
+
+  const admin = $("adminChip");
+  const full = d.fans && d.fans.control;
+  admin.className = "chip " + (full ? "ok" : "warn");
+  admin.innerHTML = '<span class="dot"></span>' + (full ? "Control total" : "Control limitado");
+  admin.title = full ? "Wilson controla los ventiladores" : (d.fans?.note || "Sin control de ventiladores");
+
+  setGauge($("cpuCard"), d.cpu?.c ?? null, d.cpu?.level);
+  const approx = (d.cpu?.source || "").includes("ACPI");
+  $("cpuSrc").textContent = approx ? "aprox." : "Tctl";
+  $("cpuSrc").title = d.cpu?.source || "";
+  $("cpuLoad").textContent = num(d.cpu?.load) !== null ? num(d.cpu.load) + "%" : "—";
+  $("cpuLimit").textContent = d.cpu_max_pct ? d.cpu_max_pct + "%" : "—";
+  setGauge($("gpuCard"), g.c ?? null, g.level);
+  $("gpuLoad").textContent = num(g.load) !== null ? num(g.load) + "%" : "—";
+  $("gpuW").textContent = num(g.watts) !== null ? num(g.watts, 1) + " W" : "—";
+
+  const f = d.fans || {};
+  setFan($("fanCpu"), f.cpu_rpm ?? null, f.control);
+  setFan($("fanGpu"), f.gpu_rpm ?? null, f.control);
+  $("lock").hidden = !!f.control;
+  if (f.note) $("lockTxt").textContent = f.note;
+  (f.labels || ["CPU", "GPU"]).forEach((l, i) => { const el = [$("fanCpu"), $("fanGpu")][i]; if (el) el.querySelector(".lbl").textContent = l; });
+  setMode(f.mode);
+  if (document.activeElement !== $("fs")) {
+    $("fsVal").textContent = f.speed_pct ? f.speed_pct + "%" : "Auto";
+    if (f.speed_pct) { $("fs").value = f.speed_pct; paintRange($("fs")); }
+  }
+
+  $("sCpu").innerHTML = (num(d.cpu?.load) ?? "—") + "<small>%</small>"; setBar("bCpu", d.cpu?.load, 85);
+  $("sRam").innerHTML = (num(d.ram_pct) ?? "—") + "<small>%</small>"; setBar("bRam", d.ram_pct, 85);
+  $("sGpu").innerHTML = (num(g.load) ?? "—") + "<small>%</small>"; setBar("bGpu", g.load, 90);
+  $("sLim").innerHTML = (d.cpu_max_pct ?? "—") + "<small>%</small>"; setBar("bLim", d.cpu_max_pct);
+  $("boostTxt").textContent = d.cpu_max_pct >= 100 ? "Boost activo" : (d.cpu_max_pct ? "Boost apagado" : "");
+  const bat = d.battery;
+  $("sBat").innerHTML = bat ? bat.pct + "<small>%</small>" : "—"; setBar("bBat", bat?.pct);
+  $("plugTxt").textContent = bat ? (bat.plugged ? "Enchufado" : "Con batería") : "";
+  $("sW").innerHTML = (num(g.watts, 1) ?? "—") + "<small>W</small>"; setBar("bW", (g.watts || 0) / 50 * 100);
+
+  $("advice").innerHTML = "";
+  (d.advice || []).forEach((t) => { const li = document.createElement("li"); li.textContent = t.replace(/\s*\((set_|list_)[^)]*\)/g, ""); $("advice").appendChild(li); });
+}
+
+// ── Gráfica ──
+async function refreshHistory() {
+  try { series = (await (await fetch("/wilson/hw/history?minutes=" + rangeMin)).json()).samples || []; } catch { series = []; }
+  const last = series[series.length - 1];
+  const avg = (k) => { const v = series.map((s) => s[k]).filter((x) => x !== null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const max = (k) => { const v = series.map((s) => s[k]).filter((x) => x !== null); return v.length ? Math.round(Math.max(...v)) : null; };
+  $("lgCpu").textContent = series.length ? ` prom ${avg("cpu_c")}° · máx ${max("cpu_c")}°` : "";
+  $("lgGpu").textContent = series.length ? ` prom ${avg("gpu_c")}° · máx ${max("gpu_c")}°` : "";
+  drawChart();
+}
+function drawChart(hover = null) {
+  const cv = $("chart"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+  $("chartEmpty").hidden = series.length >= 2;
+  const padL = 34, padR = 6, padT = 8, padB = 22, lo = 30, hi = 100;
+  const x = (i) => padL + (series.length < 2 ? 0 : i / (series.length - 1) * (W - padL - padR));
+  const y = (t) => padT + (1 - (Math.max(lo, Math.min(hi, t)) - lo) / (hi - lo)) * (H - padT - padB);
+
+  ctx.font = "11px 'JetBrains Mono', monospace"; ctx.fillStyle = "#6b7887"; ctx.textAlign = "right";
+  [40, 60, 80, 100].forEach((t) => {
+    ctx.strokeStyle = "rgba(255,255,255,.055)"; ctx.beginPath(); ctx.moveTo(padL, y(t)); ctx.lineTo(W - padR, y(t)); ctx.stroke();
+    ctx.fillText(t + "°", padL - 7, y(t) + 4);
+  });
+  const hz = ctx.createLinearGradient(0, y(100), 0, y(85));
+  hz.addColorStop(0, "rgba(244,63,94,.12)"); hz.addColorStop(1, "rgba(244,63,94,.03)");
+  ctx.fillStyle = hz; ctx.fillRect(padL, y(100), W - padL - padR, y(85) - y(100));
+  ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(244, 63, 94, .5)";
+  ctx.beginPath(); ctx.moveTo(padL, y(85)); ctx.lineTo(W - padR, y(85)); ctx.stroke(); ctx.setLineDash([]);
+  if (series.length < 2) return;
+
+  ctx.fillStyle = "#6b7887";
+  [[0, "left"], [Math.floor((series.length - 1) / 2), "center"], [series.length - 1, "right"]].forEach(([i, al]) => {
+    ctx.textAlign = al; ctx.fillText(series[i].ts.slice(11, 16), x(i), H - 5);
+  });
+
+  const path = (pts) => {
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => {
+      if (!i) return ctx.moveTo(px, py);
+      const [qx, qy] = pts[i - 1], mx = (qx + px) / 2;
+      ctx.bezierCurveTo(mx, qy, mx, py, px, py);
+    });
+  };
+  const line = (key, color, fill) => {
+    const pts = series.map((s, i) => [x(i), s[key]]).filter((p) => p[1] !== null).map(([px, t]) => [px, y(t)]);
+    if (pts.length < 2) return;
+    path(pts);
+    ctx.lineTo(pts[pts.length - 1][0], H - padB); ctx.lineTo(pts[0][0], H - padB); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+    grad.addColorStop(0, fill); grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad; ctx.fill();
+    path(pts);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+    ctx.shadowColor = color; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+  };
+  line("gpu_c", "#a78bfa", "rgba(167,139,250,.13)");
+  line("cpu_c", "#2dd4bf", "rgba(45,212,191,.2)");
+
+  const tip = $("tip");
+  if (hover === null) { tip.style.display = "none"; return; }
+  const s = series[hover], px = x(hover);
+  ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+  [["cpu_c", "#2dd4bf"], ["gpu_c", "#a78bfa"]].forEach(([k, c]) => {
+    if (s[k] === null) return;
+    ctx.fillStyle = "#05090d"; ctx.beginPath(); ctx.arc(px, y(s[k]), 5.5, 0, 7); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, y(s[k]), 3.5, 0, 7); ctx.fill();
+  });
+  tip.style.display = "block";
+  tip.style.left = Math.min(Math.max(px, 90), W - 90) + "px";
+  tip.style.top = y(Math.max(s.cpu_c ?? 0, s.gpu_c ?? 0) || 60) + "px";
+  tip.innerHTML = `${s.ts.slice(11, 16)} · CPU <b>${num(s.cpu_c, 1) ?? "—"}°</b> · GPU <b>${num(s.gpu_c, 1) ?? "—"}°</b>`;
+}
+function chartHover(clientX) {
+  if (series.length < 2) return;
+  const r = $("chart").getBoundingClientRect();
+  const i = Math.round((clientX - r.left - 34) / (r.width - 40) * (series.length - 1));
+  drawChart(Math.max(0, Math.min(series.length - 1, i)));
+}
+$("chart").addEventListener("mousemove", (e) => chartHover(e.clientX));
+$("chart").addEventListener("touchmove", (e) => chartHover(e.touches[0].clientX), { passive: true });
+$("chart").addEventListener("mouseleave", () => drawChart());
+$("chart").addEventListener("touchend", () => drawChart());
+window.addEventListener("resize", () => drawChart());
+document.querySelectorAll("#range button").forEach((b) => {
+  b.classList.toggle("on", +b.dataset.m === rangeMin);
+  b.onclick = () => {
+    rangeMin = +b.dataset.m;
+    try { localStorage.setItem("wilson_range", rangeMin); } catch {}
+    document.querySelectorAll("#range button").forEach((x) => x.classList.toggle("on", x === b));
+    refreshHistory();
+  };
+});
+
+// ── Acciones de enfriamiento ──
+document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", async () => {
+  const action = b.dataset.a;
+  document.querySelectorAll("[data-a]").forEach((x) => x.disabled = true);
+  try {
+    const r = await (await fetch("/wilson/hw/mode", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }),
+    })).json();
+    if (r.done) {
+      if (r.done.length) toast("Listo: " + r.done.join(" · "), "ok");
+      (r.notes || []).forEach((n) => toast(n, "bad"));
+    } else if (r.success) {
+      toast("Listo: " + (r.summary || `modo ${r.mode}`), "ok");
+      if (r.fans === false && r.note) toast(r.note, "bad");
+    } else toast(r.note || r.error || "No se pudo aplicar", "bad");
+  } catch (e) { toast("Error: " + e.message, "bad"); }
+  document.querySelectorAll("[data-a]").forEach((x) => x.disabled = false);
+  refreshHw();
+}));
+
+// ── Panel Sistema ──
+function paintRange(el) { el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%"); }
+async function sysAction(action, value, okText) {
+  try {
+    const r = await (await fetch("/wilson/system", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, value }),
+    })).json();
+    if (r.success === false) toast(r.note || r.error, "bad");
+    else if (okText) toast(okText, "ok");
+    return r;
+  } catch (e) { toast("Error: " + e.message, "bad"); }
+}
+async function refreshSystem() {
+  let s;
+  try { s = await (await fetch("/wilson/system")).json(); } catch { return; }
+  const bh = s.battery_health;
+  if (bh && bh.success) {
+    const c = bh.health_pct >= 85 ? "var(--ok)" : bh.health_pct >= 70 ? "var(--warm)" : "var(--crit)";
+    $("batRing").setAttribute("stroke-dasharray", `${bh.health_pct} 100`);
+    $("batRing").setAttribute("stroke", c);
+    $("batHealth").textContent = Math.round(bh.health_pct) + "%";
+    $("batVerdict").textContent = bh.verdict;
+    $("batHint").textContent = `de salud · ${Math.round(bh.full_charge_mwh / 1000)} de ${Math.round(bh.design_mwh / 1000)} Wh`;
+  }
+  document.querySelectorAll("#batLimit button").forEach((b) => b.classList.toggle("on", !s.trip && +b.dataset.v === s.battery_limit));
+  $("tripSw").checked = !!s.trip;
+  $("tripHint").textContent = s.trip
+    ? `Cargando al 100 % · vuelve a ${s.battery_limit || 80} % al desenchufar y volver a enchufar`
+    : "Carga al 100 % y vuelve sola al tope al regresar";
+
+  $("profilesSw").checked = !!s.profiles.enabled;
+  $("gameSw").checked = !!s.game_mode;
+  const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábados", "Domingos"];
+  $("weeklySw").checked = !!s.weekly.enabled;
+  $("weeklyHint").textContent = `${DAYS[s.weekly.weekday]} ${String(s.weekly.hour).padStart(2, "0")}:00 · Windows y celular`;
+
+  const pw = s.power || {};
+  segOn("gpuSeg", pw.auto && pw.auto.gpu ? 2 : (pw.gpu_eco ? 1 : 0));
+  segOn("hzSeg", pw.auto && pw.auto.hz ? 0 : pw.hz);
+  $("powerTxt").textContent = `RTX ${pw.gpu_eco ? "apagada" : "encendida"} · ${pw.hz || "—"} Hz`;
+  if (document.activeElement !== $("watts")) {
+    if (pw.cpu_watts) { $("watts").value = pw.cpu_watts; $("wattsV").textContent = pw.cpu_watts + " W"; }
+    else $("wattsV").textContent = "Auto";
+    paintRange($("watts"));
+  }
+  if (s.kb_color && document.activeElement !== $("kbColor")) { $("kbColor").value = s.kb_color.color; segOn("kbFx", s.kb_color.effect); }
+
+  const pv = s.privacy || {};
+  [["cam", pv.camara, "Permitida", "Bloqueada"], ["mic", pv.microfono, "Permitido", "Bloqueado"]].forEach(([id, st, yes, no]) => {
+    if (!st) return;
+    $(id + "Sw").checked = st.allowed;
+    $(id + "Txt").textContent = st.in_use_by.length ? `En uso ahora: ${st.in_use_by.join(", ")}` : (st.allowed ? yes : no);
+    $(id + "Txt").style.color = st.in_use_by.length ? "var(--warm)" : "";
+  });
+  if (s.bluetooth) paintBluetooth(s.bluetooth);
+
+  const cr = s.crashes;
+  if (cr && cr.success) {
+    $("crashVerdict").textContent = cr.verdict;
+    $("crashVerdict").classList.toggle("bad", cr.incidents.length > 0);
+    $("crashList").innerHTML = cr.incidents.slice(0, 4).map((i) => `
+      <li class="${i.code ? "bad" : "warn"}"><b>${fmtDate(i.time)} · ${i.kind}${i.code ? " " + i.code : ""}</b>
+        <small>${i.cause}. ${cap(i.fix)}.</small></li>`).join("");
+  }
+  const tr = s.battery_trend || {};
+  paintSpark(tr.points || []);
+  $("trendTxt").textContent = tr.loss_per_month != null ? `−${tr.loss_per_month}%/mes` : "";
+  $("trendHint").textContent = tr.verdict ? `${cap(tr.verdict)} · ${tr.days} días medidos`
+    : (tr.points && tr.points.length ? `${tr.points.length} día(s) guardado(s); en una semana veo la tendencia.` : "Guardo la salud una vez al día.");
+  const sl = s.sleep || {};
+  $("sleepTxt").textContent = sl.avg_pct_per_hour != null ? `${sl.avg_pct_per_hour}%/h` : "";
+  if (sl.last) $("sleepHint").textContent = `Última: ${sl.last.hours} h, gastó ${Math.round(sl.last.pct_start - sl.last.pct_end)}%` +
+    (sl.last.wake_reason ? ` · despertó por ${sl.last.wake_reason}` : "") + (sl.verdict ? ` · ${sl.verdict}` : "");
+  $("bgList").innerHTML = (s.background || []).length
+    ? s.background.map((b) => `<li class="warn"><b>${fmtDate(b.ts)}</b><small>${b.message}</small></li>`).join("")
+    : "<li>Nada sospechoso. Vigilo cuando no tocas el PC por 5 minutos.</li>";
+  const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+  const manual = s.profiles.manual_until && s.profiles.manual_until > nowLocal;
+  $("profileTxt").textContent = s.profiles.enabled ? (manual ? "Perfiles en pausa (cambio manual)" : `Perfil activo: ${s.profiles.active || "evaluando…"}`) : "";
+  $("profilesHint").textContent = `Juego → Turbo · Batería → Silencioso · Noche ${s.profiles.night_start}–${s.profiles.night_end} h`;
+  $("notifySw").checked = !!s.alerts.notify_hot;
+  const ch = s.alerts.channels;
+  $("channelsTxt").textContent = "Windows" + (ch.telegram ? " · Telegram" : "") + (ch.whatsapp ? " · WhatsApp" : "") + (ch.telegram || ch.whatsapp ? "" : " · celular sin configurar");
+
+  if (s.audio && s.audio.success && document.activeElement !== $("vol")) {
+    $("vol").value = s.audio.volume; $("volV").textContent = s.audio.volume + "%"; paintRange($("vol"));
+    $("muteBtn").classList.toggle("on", s.audio.muted);
+    $("muteBtn").title = s.audio.muted ? "Quitar silencio" : "Silenciar";
+  }
+  if (s.brightness !== null && document.activeElement !== $("bri")) { $("bri").value = s.brightness; $("briV").textContent = s.brightness + "%"; paintRange($("bri")); }
+
+  $("ramSub").textContent = s.ram ? `${s.ram.ram_free_gb} GB libres de ${s.ram.ram_total_gb}` : "";
+  $("drives").innerHTML = s.volumes.map((v) => `
+    <div class="drive"><b>${v.drive.replace("\\", "")}</b>
+      <div class="bar"><span class="${v.used_pct >= 90 ? "warn" : ""}" style="width:${v.used_pct}%"></span></div>
+      <span class="hint">${v.free_gb} GB libres</span></div>`).join("");
+}
+document.querySelectorAll("#batLimit button").forEach((b) => b.onclick = async () => {
+  const r = await sysAction("battery_limit", +b.dataset.v, `Tope de carga en ${b.dataset.v}%`);
+  if (r && r.success) { document.querySelectorAll("#batLimit button").forEach((x) => x.classList.toggle("on", x === b)); refreshSystem(); }
+});
+function segOn(id, v) { document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset.v === String(v))); }
+const cap = (t) => t ? t[0].toUpperCase() + t.slice(1) : "";
+function fmtDate(ts) { const d = new Date(ts); return d.toLocaleDateString("es", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }); }
+function paintSpark(pts) {
+  if (pts.length < 2) { $("spark").innerHTML = ""; return; }
+  const v = pts.map((p) => p.health_pct), lo = Math.min(...v) - 1, hi = Math.max(...v) + 1;
+  const xy = v.map((y, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${(40 - (y - lo) / (hi - lo) * 38).toFixed(1)}`);
+  $("spark").innerHTML = `<polyline points="${xy.join(" ")}" fill="none" stroke="var(--teal)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+function paintBluetooth(bt) {
+  if (!bt.success) { $("btList").textContent = bt.error; return; }
+  $("btList").innerHTML = bt.devices.length
+    ? bt.devices.map((d) => `<div class="bt-row"><span>${d.name}</span><b style="color:${d.battery_pct <= 15 ? "var(--crit)" : "inherit"}">${d.battery_pct}%</b></div>`).join("")
+    : bt.note;
+}
+document.querySelectorAll("#gpuSeg button").forEach((b) => b.onclick = async () => {
+  const label = { 1: "RTX apagada (Eco)", 0: "RTX encendida", 2: "Gráfica en automático" }[b.dataset.v];
+  const r = await sysAction("gpu", +b.dataset.v, label);
+  if (r && r.error === "gpu_ocupada") toast("No la apago: la usan " + r.apps.map((a) => a.name).join(", "), "bad");
+  refreshSystem();
+});
+document.querySelectorAll("#hzSeg button").forEach((b) => b.onclick = () =>
+  sysAction("hz", +b.dataset.v, +b.dataset.v ? `Pantalla a ${b.dataset.v} Hz` : "Pantalla en automático").then(refreshSystem));
+$("watts").addEventListener("input", (e) => { $("wattsV").textContent = e.target.value + " W"; paintRange(e.target); });
+$("watts").addEventListener("change", (e) => sysAction("cpu_watts", +e.target.value, `Procesador limitado a ${e.target.value} W`).then(refreshSystem));
+$("wattsAuto").onclick = () => sysAction("cpu_watts", 0, "Potencia del procesador de fábrica").then(refreshSystem);
+$("gameSw").onchange = async (e) => {
+  const r = await sysAction("game_mode", e.target.checked, e.target.checked ? "Modo juego activado" : "Modo juego desactivado");
+  if (r && r.background_apps && r.background_apps.length) {
+    toast("Abiertos de fondo: " + r.background_apps.map((a) => a.name).join(", ") + ". Pídele a Wilson que los cierre.", "ok");
+  }
+  refreshSystem();
+};
+$("weeklySw").onchange = (e) => sysAction("weekly", e.target.checked, e.target.checked ? "Informe semanal activado" : "Informe semanal desactivado");
+$("weeklySend").onclick = () => sysAction("weekly_send", null, "Informe enviado");
+async function setKbColor(color, effect) {
+  try {
+    const r = await (await fetch("/wilson/keyboard-color", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ color, effect }) })).json();
+    if (r.success) toast("Teclado: " + (effect === "ciclo" ? "arcoíris" : color), "ok"); else toast(r.error, "bad");
+  } catch (e) { toast("Error: " + e.message, "bad"); }
+}
+const kbFx = () => (document.querySelector("#kbFx button.on") || {}).dataset?.v || "fijo";
+$("kbColor").addEventListener("change", (e) => setKbColor(e.target.value, kbFx()));
+document.querySelectorAll("#swatches button").forEach((b) => b.onclick = () => { $("kbColor").value = b.dataset.c; setKbColor(b.dataset.c, kbFx()); });
+document.querySelectorAll("#kbFx button").forEach((b) => b.onclick = () => { segOn("kbFx", b.dataset.v); setKbColor($("kbColor").value, b.dataset.v); });
+$("camSw").onchange = (e) => sysAction("camera", e.target.checked, e.target.checked ? "Cámara permitida" : "Cámara bloqueada").then(refreshSystem);
+$("micSw").onchange = (e) => sysAction("microphone", e.target.checked, e.target.checked ? "Micrófono permitido" : "Micrófono bloqueado").then(refreshSystem);
+$("btRefresh").onclick = async () => { $("btList").textContent = "Buscando…"; const r = await sysAction("bluetooth", null); if (r) paintBluetooth(r); };
+$("crashRefresh").onclick = () => sysAction("crash_refresh", null, "Releyendo el Visor de eventos…").then(refreshSystem);
+$("tripSw").onchange = (e) => sysAction("battery_trip", e.target.checked, e.target.checked ? "Modo viaje: cargando al 100 %" : "Modo viaje cancelado").then(refreshSystem);
+document.querySelectorAll("#kb button").forEach((b) => b.onclick = async () => {
+  const r = await sysAction("keyboard", +b.dataset.v, `Luz del teclado: ${b.textContent.toLowerCase()}`);
+  if (r && r.success) { document.querySelectorAll("#kb button").forEach((x) => x.classList.toggle("on", x === b)); $("kbTxt").textContent = b.textContent; }
+});
+$("profilesSw").onchange = (e) => sysAction("profiles", e.target.checked, e.target.checked ? "Perfiles automáticos activados" : "Perfiles automáticos desactivados").then(refreshSystem);
+$("notifySw").onchange = (e) => sysAction("notify_hot", e.target.checked, e.target.checked ? "Te avisaré si se calienta" : "Avisos desactivados");
+$("testAlert").onclick = () => sysAction("test_alert", null, "Aviso de prueba enviado");
+["vol", "bri"].forEach((id) => $(id).addEventListener("input", (e) => { $(id + "V").textContent = e.target.value + "%"; paintRange(e.target); }));
+$("vol").onchange = (e) => sysAction("volume", +e.target.value).then(refreshSystem);
+$("bri").onchange = (e) => sysAction("brightness", +e.target.value);
+$("muteBtn").onclick = () => sysAction("mute", !$("muteBtn").classList.contains("on")).then(refreshSystem);
+document.querySelectorAll("[data-media]").forEach((b) => b.onclick = () => sysAction("media", +b.dataset.media));
+$("fs").addEventListener("input", (e) => { $("fsVal").textContent = e.target.value + "%"; paintRange(e.target); });
+$("fs").onchange = (e) => sysAction("fan_speed", +e.target.value, `Ventiladores al ${e.target.value}% como mínimo`).then(refreshHw);
+$("fsAuto").onclick = () => sysAction("fan_auto", null, "Ventiladores en automático").then(refreshHw);
+$("fsMax").onclick = () => { $("fs").value = 100; paintRange($("fs")); sysAction("fan_speed", 100, "Ventiladores al máximo").then(refreshHw); };
+paintRange($("fs"));
+
+// ── Chat en móvil (panel flotante) ──
+function openChat() { document.body.classList.add("chat-open"); setTimeout(() => $("text").focus(), 350); }
+function closeChat() { document.body.classList.remove("chat-open"); }
+$("fab").onclick = openChat;
+$("closeChat").onclick = closeChat;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeChat(); });
+
+// ── «Oye Wilson»: escucha continua (Chrome/Edge) ──
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, wakeOn = false, awake = false, awakeTimer = null;
+const normalize = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function startWake() {
+  if (!SR) { toast("Tu navegador no soporta escucha continua. Usa Chrome o Edge.", "bad"); $("wake").checked = false; return; }
+  wakeOn = true;
+  rec = new SR(); rec.lang = "es-CO"; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = (e) => {
+    const said = e.results[e.results.length - 1][0].transcript.trim();
+    if (awake) { awake = false; clearTimeout(awakeTimer); openChat(); send(said); return; }
+    const i = normalize(said).search(/\b(wilson|wilso|uilson|wilton|willson|luson|wuilson|güilson|guilson|wilsom|bilson|nelson)\b/);
+    if (i < 0) return;
+    const command = said.slice(i).replace(/^\S+[\s,.:]*/, "").trim();
+    if (command.split(/\s+/).length >= 2) { openChat(); send(command); }
+    else {
+      awake = true; setState("listening", "Te escucho…");
+      awakeTimer = setTimeout(() => { awake = false; setState("", "Listo"); }, 8000);
+    }
+  };
+  rec.onend = () => { if (wakeOn && !(player && !player.paused)) try { rec.start(); } catch {} };
+  rec.onerror = (e) => { if (e.error === "not-allowed") { toast("Permite el micrófono para usar «Oye Wilson».", "bad"); stopWake(); $("wake").checked = false; } };
+  try { rec.start(); toast("Di «Wilson» seguido de tu pregunta.", "ok"); } catch {}
+}
+function stopWake() { wakeOn = false; awake = false; if (rec) try { rec.stop(); } catch {} }
+function pauseWake() { if (rec && wakeOn) try { rec.stop(); } catch {} }
+function resumeWake() { if (rec && wakeOn) try { rec.start(); } catch {} }
+$("wake").onchange = (e) => {
+  try { localStorage.setItem("wilson_wake", e.target.checked ? "1" : ""); } catch {}
+  e.target.checked ? startWake() : stopWake();
+};
+
+// ── Chat ──
+function render(text) {
+  const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return esc.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function hideWelcome() { if (!$("welcome").hidden) { $("welcome").hidden = true; $("chips").hidden = false; } }
+function add(text, who) {
+  hideWelcome();
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  if (who.startsWith("bot")) el.innerHTML = render(text); else el.textContent = text;
+  $("log").appendChild(el);
+  $("log").scrollTop = $("log").scrollHeight;
+  return el;
+}
+function openLink(url) {
+  if (!/^https?:\/\//i.test(url)) return;
+  const win = window.open(url, "_blank");
+  if (win) win.opener = null;
+  const el = add("", "bot");
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = (win ? "Abierto: " : "Toca para abrir: ") + url;
+  el.appendChild(a);
+}
+function setState(state, label) {
+  $("orb").className = "orb " + state;
+  $("status").textContent = label;
+}
+
+async function send(message) {
+  if (!message.trim()) return;
+  if (player) player.pause();
+  add(message, "me");
+  const typing = add("", "bot");
+  typing.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  setState("thinking", "Pensando…");
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_id: PROJECT, user_id: USER, message, personality: "wilson",
+        conversation_id: conversationId, voice: $("speak").checked,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : res.status);
+    conversationId = data.conversation_id;
+    try { localStorage.setItem("wilson_conv", conversationId); } catch {}
+    typing.innerHTML = render(data.reply || "");
+    refreshHw();
+    if (data.voice_action === "open_url" && data.voice_action_payload) openLink(data.voice_action_payload.url);
+    if (data.audio_url) {
+      player = new Audio(data.audio_url);
+      setState("speaking", "Hablando…");
+      pauseWake();  // que «Oye Wilson» no se escuche a sí mismo
+      player.onended = () => { setState("", "Listo"); resumeWake(); };
+      player.play().catch(() => { setState("", "Listo"); resumeWake(); });
+    } else setState("", "Listo");
+  } catch (e) {
+    typing.className = "msg bot err"; typing.textContent = "Error: " + e.message;
+    setState("", "Error");
+  }
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function toggleMic() {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (player) player.pause();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+  catch { add("No tengo permiso para usar el micrófono.", "bot err"); return; }
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  recorder.onstop = async () => {
+    stream.getTracks().forEach((t) => t.stop());
+    $("mic").classList.remove("on");
+    setState("thinking", "Transcribiendo…");
+    const form = new FormData();
+    form.append("project_id", PROJECT);
+    form.append("audio", new Blob(chunks, { type: "audio/webm" }), "voz.webm");
+    try {
+      const res = await fetch("/voice/transcribe", { method: "POST", body: form });
+      const data = await res.json();
+      if (!data.success || !data.text) throw new Error(data.error || "No te entendí");
+      await send(data.text);
+    } catch (e) {
+      add("Voz: " + e.message, "bot err");
+      setState("", "Listo");
+    }
+  };
+  recorder.start();
+  $("mic").classList.add("on");
+  setState("listening", "Escuchando… pulsa de nuevo para enviar");
+}
+
+$("form").onsubmit = (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; send(t); };
+$("mic").onclick = toggleMic;
+document.querySelectorAll(".suggest button").forEach((b) => b.onclick = () => send(b.dataset.q));
+document.querySelectorAll("#chips button").forEach((b) => b.onclick = () => send(b.textContent));
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !["INPUT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) { e.preventDefault(); toggleMic(); }
+});
+fetch("/google/status?user_id=" + USER).then((r) => r.json()).then((s) => {
+  if (!s.configured) return;
+  const el = $("google");
+  el.href = "/google/connect?user_id=" + USER;
+  if (s.email) { el.textContent = s.email; el.title = "Reconectar Google"; }
+  el.hidden = false;
+}).catch(() => {});
+
+refreshHw(); refreshHistory(); refreshSystem();
+setInterval(refreshHw, 5000);
+setInterval(refreshHistory, 30000);
+setInterval(refreshSystem, 15000);
+try { if (localStorage.getItem("wilson_wake")) { $("wake").checked = true; startWake(); } } catch {}
+</script>
+</body>
+</html>

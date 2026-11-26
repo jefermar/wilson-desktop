@@ -1,0 +1,29 @@
+# Servidor web
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9   # subida de audio del micrófono (/voice/transcribe)
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+httpx>=0.27.0
+
+# IA: LLM (Groq / OpenAI / OpenRouter), dictado y voz
+openai>=1.0.0
+edge-tts>=7.0.0
+
+# Base de datos de conversaciones (MySQL / MariaDB de XAMPP)
+PyMySQL>=1.1.0
+
+# Eventos en vivo (opcional, solo si configuras Pusher)
+pusher>=3.3.1
+
+# Zonas horarias en Windows
+tzdata>=2024.1
+
+# Wilson: CPU, procesos y batería
+psutil>=5.9.0
+
+# Wilson: ícono junto al reloj
+pystray>=0.19.5
+Pillow>=10.0.0

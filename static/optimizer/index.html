@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05090d">
+<title>Wilson · Optimizador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05090d; --surface: rgba(255,255,255,.032); --surface-2: rgba(255,255,255,.055); --surface-3: rgba(255,255,255,.085);
+    --border: rgba(255,255,255,.07); --border-strong: rgba(255,255,255,.13);
+    --text: #eaf0f6; --text-2: #c3cdd8; --muted: #8593a3; --faint: #56626f;
+    --teal: #2dd4bf; --violet: #a78bfa; --ice: #7dd3fc; --ok: #34d399; --warm: #fbbf24; --crit: #f43f5e;
+    --r-lg: 20px; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; color: var(--text); background: var(--bg); min-height: 100vh;
+    font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(1000px 520px at 12% -12%, rgba(45,212,191,.12), transparent 62%),
+                radial-gradient(700px 520px at 100% -5%, rgba(167,139,250,.09), transparent 60%);
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--ice); }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 24px;
+    border-bottom: 1px solid var(--border); background: rgba(5,9,13,.8); backdrop-filter: blur(16px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+          background: linear-gradient(135deg, rgba(45,212,191,.25), rgba(125,211,252,.12)); border: 1px solid rgba(45,212,191,.35); }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 3.5px; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; color: var(--muted); text-decoration: none;
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chip.ok { color: var(--teal); } .chip.warn { color: var(--warm); }
+  a.chip:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 56px; display: grid; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; }
+  .card {
+    min-width: 0; border-radius: var(--r-lg); padding: 20px; border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+  }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); }
+  .card-head .right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--faint); font-size: 12.5px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 24px 28px; }
+  .ring { position: relative; width: 132px; height: 132px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring .val b { font-size: 36px; font-weight: 800; letter-spacing: -1px; display: block; line-height: 1; }
+  .ring .val span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .hero h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .hero p { margin: 0; color: var(--muted); }
+  .issues { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .issue { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+  .issue.w { color: var(--warm); background: rgba(251,191,36,.08); } .issue.c { color: #fda4af; background: rgba(244,63,94,.1); }
+  .issue.g { color: var(--ok); background: rgba(52,211,153,.08); }
+  .btn.big { padding: 14px 22px; font-size: 15px; border-radius: 14px; }
+
+  /* Gauges */
+  .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .gauge .l { color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+  .gauge .v { font-size: 28px; font-weight: 700; letter-spacing: -.5px; margin: 4px 0 10px; }
+  .gauge .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .bar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); transition: width .6s ease, background .3s; }
+  .gauge .s { color: var(--faint); font-size: 12px; margin-top: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: 12px; white-space: nowrap;
+    border: 1px solid var(--border-strong); background: var(--surface-2); font-weight: 600; font-size: 13px; transition: background .15s, transform .1s;
+  }
+  .btn:hover { background: var(--surface-3); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { border: 0; color: #03141f; background: linear-gradient(135deg, #ccfbf1, var(--teal) 45%, #14b8a6); box-shadow: 0 8px 24px -10px rgba(45,212,191,.6); }
+  .btn.small { padding: 4px 10px; font-size: 12px; border-radius: 9px; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.danger { color: #fda4af; }
+  .btn[disabled] { opacity: .5; pointer-events: none; }
+  .btn .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  input, select { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 10px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid rgba(45,212,191,.35); outline-offset: 1px; }
+  select option { background: #0a1016; }
+  input[type="datetime-local"] { color-scheme: dark; }
+
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+  .seg button { border: 0; background: none; padding: 4px 10px; border-radius: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .seg button.on { background: var(--surface-3); color: var(--text); }
+
+  .table-wrap { overflow-x: auto; max-height: 380px; overflow-y: auto; margin: 0 -4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--faint); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .8px;
+       padding: 6px 8px; position: sticky; top: 0; background: #0b1117; z-index: 1; }
+  td { padding: 9px 8px; border-top: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+  tr:hover td { background: rgba(255,255,255,.015); }
+  .sub { color: var(--faint); font-size: 12px; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); }
+  .tag.ok { color: var(--ok); background: rgba(52,211,153,.1); } .tag.warn { color: var(--warm); background: rgba(251,191,36,.1); }
+  .tag.mute { color: var(--faint); } .tag.info { color: var(--ice); background: rgba(125,211,252,.1); }
+  .empty { color: var(--faint); padding: 18px 0; text-align: center; }
+  .empty b { display: block; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+
+  .list { display: grid; gap: 8px; max-height: 330px; overflow-y: auto; }
+  .alert { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid transparent; }
+  .alert.unread { border-color: rgba(45,212,191,.25); background: rgba(45,212,191,.04); }
+  .alert .ico { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); font-size: 14px; }
+  .alert .meta { color: var(--faint); font-size: 12px; }
+  .alert .txt { flex: 1; min-width: 0; }
+
+  .proc { display: grid; gap: 10px; }
+  .proc .p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; }
+  .proc .p .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .proc .p .bar { grid-column: 1 / -1; height: 4px; }
+  .proc .p .bar i { background: var(--violet); }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .shortcuts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chart-box { position: relative; }
+  svg.chart { width: 100%; height: 200px; display: block; overflow: visible; }
+  .chart-tip { position: absolute; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: #0f1a24; border: 1px solid var(--border-strong); font-size: 12px; white-space: nowrap; transform: translate(-50%, -110%); }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  #toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 11px 18px; border-radius: 12px; z-index: 20;
+    background: #0f1a24; border: 1px solid var(--border-strong); box-shadow: 0 10px 30px rgba(0,0,0,.5); max-width: calc(100% - 32px);
+  }
+  #toast.err { border-color: rgba(244,63,94,.5); }
+  @media (max-width: 960px) {
+    .grid-2, .grid-3-1 { grid-template-columns: minmax(0, 1fr); }
+    .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero { grid-template-columns: auto minmax(0, 1fr); }
+    .hero .cta { grid-column: 1 / -1; }
+    .hero .cta .btn { width: 100%; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 16px; gap: 14px; } .topbar { padding: 10px 16px; }
+    .brand small, #adminChip .lbl { display: none; }
+    .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 20px; }
+    .issues { justify-content: center; }
+    .gauges { gap: 12px; } .gauge .v { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+    <div><h1>WILSON</h1><small>Optimizador del PC</small></div>
+  </div>
+  <div class="spacer"></div>
+  <span id="adminChip" class="chip"><span class="dot"></span><span class="lbl"></span></span>
+  <a class="chip" href="/wilson">← Panel térmico</a>
+</header>
+
+<main class="wrap">
+  <section class="card hero">
+    <div class="ring">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+        <circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s ease, stroke .3s"/></svg>
+      <div class="val"><div><b class="num" id="score">—</b><span>Salud</span></div></div>
+    </div>
+    <div>
+      <h3 id="heroTitle">Analizando el equipo…</h3>
+      <p id="heroSub">Wilson revisa memoria, disco, temporales y drivers.</p>
+      <div class="issues" id="issues"></div>
+    </div>
+    <div class="cta"><button class="btn primary big" data-act="optimize">⚡ Optimizar ahora</button>
+      <div class="hint" style="text-align:center;margin-top:6px">Limpia, mide y revisa drivers</div></div>
+  </section>
+
+  <section class="gauges">
+    <div class="card gauge"><div class="l"><span>CPU</span><span id="gCpuL"></span></div><div class="v num" id="gCpu">—</div><div class="bar"><i id="bCpu" style="width:0"></i></div><div class="s" id="gCpuS">en vivo</div></div>
+    <div class="card gauge"><div class="l"><span>RAM</span></div><div class="v num" id="gRam">—</div><div class="bar"><i id="bRam" style="width:0"></i></div><div class="s" id="gRamS"></div></div>
+    <div class="card gauge"><div class="l"><span>Disco libre</span><span id="gDrive"></span></div><div class="v num" id="gDisk">—</div><div class="bar"><i id="bDisk" style="width:0"></i></div><div class="s" id="gDiskS"></div></div>
+    <div class="card gauge"><div class="l"><span>Temporales viejos</span></div><div class="v num" id="gTemp">—</div><div class="bar"><i id="bTemp" style="width:0"></i></div><div class="s" id="gTempS"></div></div>
+  </section>
+
+  <section class="grid-3-1">
+    <div class="card">
+      <div class="card-head">
+        <h2>Rendimiento</h2>
+        <div class="legend"><span><i style="background:var(--ice)"></i>CPU</span><span><i style="background:var(--violet)"></i>RAM</span></div>
+        <div class="right">
+          <div class="seg" id="range"><button data-days="1">24 h</button><button data-days="7" class="on">7 días</button></div>
+          <button class="btn small" data-act="perf">Medir ahora</button>
+        </div>
+      </div>
+      <div class="chart-box"><svg class="chart" id="chart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg><div class="chart-tip" id="tip" hidden></div></div>
+      <div class="empty" id="chartEmpty" hidden><b>Sin muestras todavía</b>Wilson guarda una cada 10 minutos mientras el panel está abierto.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Qué consume RAM</h2></div>
+      <div class="proc" id="procs"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Limpieza</h2><span class="chip num" id="totalFreed"></span>
+        <div class="right"><button class="btn" data-act="cleanup">Limpiar temporales</button></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Fecha</th><th>Liberado</th><th>Detalles</th></tr></thead>
+        <tbody id="reports"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Avisos</h2><span class="chip" id="unread"></span>
+        <div class="right"><button class="btn small ghost" data-act="readall">Marcar todos leídos</button></div></div>
+      <div class="list" id="alerts"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Mantenimientos</h2>
+      <div class="right row">
+        <select id="mTipo" aria-label="Tarea"></select>
+        <input type="datetime-local" id="mFecha" aria-label="Fecha">
+        <select id="mRep" aria-label="Repetir"><option value="no">Una vez</option><option value="diario">Cada día</option><option value="semanal">Cada semana</option><option value="mensual">Cada mes</option></select>
+        <button class="btn" data-act="schedule">Programar</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tarea</th><th>Programada</th><th>Repite</th><th>Estado</th><th>Resultado</th><th></th></tr></thead>
+      <tbody id="maint"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Drivers</h2>
+      <div class="seg" id="drvTab"><button data-f="all" class="on">Todos <span id="cAll"></span></button><button data-f="Obsoleto">Obsoletos <span id="cObs"></span></button></div>
+      <div class="right"><input id="drvFilter" placeholder="Buscar dispositivo…" style="width:180px">
+        <button class="btn" data-act="backupobs" id="btnBackupObs">Respaldar obsoletos</button>
+        <button class="btn" data-act="sync">Revisar drivers</button></div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Dispositivo</th><th>Versión</th><th>Fecha</th><th>Estado</th><th>Respaldo</th><th></th></tr></thead>
+      <tbody id="drivers"></tbody>
+    </table></div>
+    <div class="hint" style="margin-top:10px">“Obsoleto” = fecha del driver de más de 3 años. Algunos fabricantes no cambian la fecha aunque el driver sea vigente; revisa antes de actualizar.</div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Respaldos de drivers</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Driver</th><th>Fecha</th><th>Carpeta</th></tr></thead>
+        <tbody id="backups"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Configuración</h2></div>
+      <div class="row" style="margin-bottom:16px">
+        <label for="freq" style="color:var(--muted)">Actualizar el panel cada</label>
+        <input type="number" id="freq" min="5" max="3600" style="width:80px"> <span style="color:var(--muted)">s</span>
+        <button class="btn small" data-act="savefreq">Guardar</button>
+      </div>
+      <div style="color:var(--muted);font-size:12.5px;margin-bottom:8px">Accesos directos</div>
+      <div class="shortcuts" id="shortcuts"></div>
+      <div class="row" style="margin-top:10px">
+        <input id="scName" placeholder="Nombre" style="width:120px">
+        <input id="scUrl" placeholder="https://…" style="flex:1">
+        <button class="btn small" data-act="addsc">Añadir</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" hidden></div>
+
+<script>
+const API = "/wilson/optimizer";
+let S = null, timer = null, days = 7, drvTab = "all";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (iso) => iso ? new Date(iso).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const day = (iso) => iso ? new Date(iso + "T00:00").toLocaleDateString("es", { year: "numeric", month: "short" }) : "—";
+const ago = (iso) => { const m = (Date.now() - new Date(iso)) / 6e4; return m < 1 ? "ahora" : m < 60 ? `hace ${Math.round(m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
+const mb = (v) => v >= 1024 ? (v / 1024).toFixed(1) + " GB" : Math.round(v) + " MB";
+const level = (pct, warn, crit) => pct >= crit ? "var(--crit)" : pct >= warn ? "var(--warm)" : "var(--teal)";
+const ICON = { limpieza: "🧹", rendimiento: "📈", disco: "💾", drivers: "🧩", mantenimiento: "🛠️" };
+const REP = { no: "—", diario: "Diario", semanal: "Semanal", mensual: "Mensual" };
+
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false; t.className = err ? "err" : "";
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 4500);
+}
+
+async function call(method, path, body) {
+  const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = "/cami/login"; return {}; }
+  return r.json();
+}
+
+async function load() {
+  try { S = await call("GET", "/state"); render(); }
+  catch { /* servidor reiniciando: se reintenta en el siguiente ciclo */ }
+  finally { schedule(); }
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(load, Math.max(5, S?.config?.frecuencia_actualizacion || 30) * 1000);
+}
+
+function health() {
+  const L = S.live, issues = [];
+  let score = 100;
+  if (L.ram >= 90) { score -= 25; issues.push(["c", `RAM al ${Math.round(L.ram)}%`]); }
+  else if (L.ram >= 80) { score -= 12; issues.push(["w", `RAM al ${Math.round(L.ram)}%`]); }
+  const freePct = 100 - L.disk_pct;
+  if (freePct < 8) { score -= 25; issues.push(["c", `Solo ${L.disk_free_gb} GB libres`]); }
+  else if (freePct < 15) { score -= 12; issues.push(["w", `Disco ${Math.round(L.disk_pct)}% lleno`]); }
+  if (S.temp_scan.size_mb > 1024) { score -= 12; issues.push(["w", `${mb(S.temp_scan.size_mb)} de temporales`]); }
+  else if (S.temp_scan.size_mb > 300) { score -= 6; issues.push(["w", `${mb(S.temp_scan.size_mb)} de temporales`]); }
+  const obs = S.drivers.filter((d) => d.estado === "Obsoleto" && !d.ultimo_respaldo).length;
+  if (obs) { score -= Math.min(obs * 2, 10); issues.push(["w", `${obs} drivers viejos sin respaldo`]); }
+  if (!S.drivers.length) issues.push(["", "Drivers sin revisar"]);
+  if (L.uptime_h > 72) { score -= 5; issues.push(["", `Encendido ${Math.round(L.uptime_h / 24)} días: conviene reiniciar`]); }
+  if (!issues.length) issues.push(["g", "Todo en orden"]);
+  return { score: Math.max(score, 0), issues };
+}
+
+function setBar(id, pct, color) { const b = $(id); b.style.width = Math.min(Math.max(pct, 0), 100) + "%"; b.style.background = color; }
+
+function render() {
+  const chip = $("adminChip");
+  chip.className = "chip " + (S.admin ? "ok" : "warn");
+  chip.querySelector(".lbl").textContent = S.admin ? "Administrador" : "Modo usuario";
+  chip.title = S.admin ? "Limpia también C:\\Windows\\Temp y exporta drivers con pnputil."
+    : "Todo funciona. Los respaldos copian el driver desde el DriverStore. Con admin también se limpiaría C:\\Windows\\Temp.";
+  if (S.ran_due) toast(`Se ejecutaron ${S.ran_due} mantenimientos vencidos.`);
+
+  const h = health(), arc = $("ringArc"), col = h.score >= 80 ? "var(--teal)" : h.score >= 55 ? "var(--warm)" : "var(--crit)";
+  arc.style.strokeDashoffset = 326.7 * (1 - h.score / 100); arc.style.stroke = col;
+  $("score").textContent = h.score; $("score").style.color = col;
+  $("heroTitle").textContent = h.score >= 80 ? "Tu PC está en buena forma" : h.score >= 55 ? "Hay cosas que mejorar" : "Tu PC necesita atención";
+  $("heroSub").textContent = `${S.live.ram_used_gb} de ${S.live.ram_total_gb} GB de RAM en uso · encendido hace ${S.live.uptime_h < 48 ? Math.round(S.live.uptime_h) + " h" : Math.round(S.live.uptime_h / 24) + " días"}`;
+  $("issues").innerHTML = h.issues.map(([c, t]) => `<span class="issue ${c}">${esc(t)}</span>`).join("");
+
+  const L = S.live;
+  $("gCpu").innerHTML = `${Math.round(L.cpu)}<small>%</small>`; setBar("bCpu", L.cpu, level(L.cpu, 70, 90));
+  $("gRam").innerHTML = `${Math.round(L.ram)}<small>%</small>`; setBar("bRam", L.ram, level(L.ram, 80, 90));
+  $("gRamS").textContent = `${L.ram_used_gb} / ${L.ram_total_gb} GB`;
+  $("gDisk").innerHTML = `${L.disk_free_gb}<small> GB</small>`; setBar("bDisk", L.disk_pct, level(L.disk_pct, 85, 92));
+  $("gDrive").textContent = L.drive; $("gDiskS").textContent = `${Math.round(L.disk_pct)}% usado de ${L.disk_total_gb} GB`;
+  $("gTemp").innerHTML = S.temp_scan.size_mb >= 1024 ? `${(S.temp_scan.size_mb / 1024).toFixed(1)}<small> GB</small>` : `${S.temp_scan.size_mb}<small> MB</small>`;
+  setBar("bTemp", S.temp_scan.size_mb / 20, level(S.temp_scan.size_mb, 300, 1024));
+  $("gTempS").textContent = `${S.temp_scan.files.toLocaleString("es")} archivos de más de 24 h`;
+
+  drawChart();
+
+  const maxP = Math.max(...S.top.map((p) => p.ram_mb), 1);
+  $("procs").innerHTML = S.top.map((p) => `<div class="p"><span class="n" title="${esc(p.nombre)}">${esc(p.nombre.replace(/\.exe$/i, ""))}
+      ${p.procesos > 1 ? `<span class="sub">×${p.procesos}</span>` : ""}</span><span class="num sub">${mb(p.ram_mb)}</span>
+      <div class="bar"><i style="width:${(p.ram_mb / maxP) * 100}%"></i></div></div>`).join("");
+
+  const freed = S.reports.reduce((a, r) => a + r.impacto_limpieza, 0);
+  $("totalFreed").textContent = `${mb(freed)} liberados`; $("totalFreed").hidden = !S.reports.length;
+  $("reports").innerHTML = S.reports.length ? S.reports.map((r) =>
+    `<tr><td title="${esc(fmt(r.fecha))}">${ago(r.fecha)}</td><td class="num" style="color:var(--ok)">${mb(r.impacto_limpieza)}</td><td class="sub">${esc(r.detalles)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty"><b>Aún no hay limpiezas</b>Pulsa “Limpiar temporales” u “Optimizar ahora”.</td></tr>`;
+
+  const unread = S.alerts.filter((a) => a.estado === "Pendiente").length;
+  $("unread").textContent = unread ? `${unread} sin leer` : "al día"; $("unread").className = "chip" + (unread ? " ok" : "");
+  $("alerts").innerHTML = S.alerts.length ? S.alerts.map((a) =>
+    `<div class="alert ${a.estado === "Pendiente" ? "unread" : ""}"><div class="ico">${ICON[a.tipo] || "🔔"}</div>
+       <div class="txt">${esc(a.mensaje)}<div class="meta">${ago(a.fecha)}</div></div>
+       ${a.estado === "Pendiente" ? `<button class="btn small ghost" data-read="${a.id}" title="Marcar leído">✓</button>` : ""}</div>`).join("")
+    : `<div class="empty"><b>Sin avisos</b>Aquí verás alertas de RAM, disco y drivers.</div>`;
+
+  const types = S.maintenance_types;
+  if (!$("mTipo").options.length) {
+    $("mTipo").innerHTML = Object.entries(types).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0);
+    $("mFecha").value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  }
+  $("maint").innerHTML = S.maintenances.length ? S.maintenances.map((m) => `<tr>
+      <td>${esc(types[m.tipo] || m.tipo)}</td><td>${fmt(m.fecha_programada)}</td><td class="sub">${REP[m.repetir] || "—"}</td>
+      <td><span class="tag ${m.estado === "Completado" ? (String(m.resultado).startsWith("Error") ? "warn" : "ok") : "info"}">${m.estado}</span></td>
+      <td class="sub">${esc(m.resultado || "")}</td>
+      <td style="text-align:right;white-space:nowrap">${m.estado === "Pendiente" ? `<button class="btn small" data-run="${m.id}">Ejecutar</button>` : ""}
+        <button class="btn small ghost danger" data-del="${m.id}" title="Borrar">✕</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty"><b>Nada programado</b>Ej.: “Limpiar temporales” cada semana.</td></tr>`;
+
+  renderDrivers();
+
+  $("backups").innerHTML = S.backups.length ? S.backups.map((b) =>
+    `<tr><td>${esc(b.nombre)}<div class="sub num">${esc(b.version)}</div></td>
+     <td>${fmt(b.fecha)}</td><td class="num sub" style="word-break:break-all">${esc(b.ruta)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty"><b>Sin respaldos</b>Respalda un driver antes de actualizarlo.</td></tr>`;
+
+  if (document.activeElement !== $("freq")) $("freq").value = S.config.frecuencia_actualizacion;
+  $("shortcuts").innerHTML = S.config.accesos_directos.length ? S.config.accesos_directos.map((a, i) =>
+    `<span class="chip"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre || a.url)}</a>
+     <button class="btn small ghost" style="padding:0 4px" data-rmsc="${i}" title="Quitar">×</button></span>`).join("")
+    : `<span class="hint">Ninguno.</span>`;
+}
+
+function renderDrivers() {
+  const q = $("drvFilter").value.trim().toLowerCase();
+  const obs = S.drivers.filter((d) => d.estado === "Obsoleto");
+  $("cAll").textContent = S.drivers.length; $("cObs").textContent = obs.length;
+  $("btnBackupObs").hidden = !obs.length;
+  const list = (drvTab === "all" ? S.drivers : obs).filter((d) => !q || (d.nombre + " " + (d.fabricante || "")).toLowerCase().includes(q));
+  $("drivers").innerHTML = list.length ? list.map((d) => `<tr>
+      <td>${esc(d.nombre)}<div class="sub">${esc(d.fabricante || "")} · ${esc(d.inf)}</div></td>
+      <td class="num sub">${esc(d.version)}</td><td>${day(d.fecha_instalacion)}</td>
+      <td><span class="tag ${d.estado === "Obsoleto" ? "warn" : "ok"}">${d.estado}</span></td>
+      <td>${d.ultimo_respaldo ? `<span class="tag ok" title="${esc(fmt(d.ultimo_respaldo))}">${ago(d.ultimo_respaldo)}</span>` : `<span class="tag mute">nunca</span>`}</td>
+      <td style="text-align:right"><button class="btn small" data-backup="${d.id}">Respaldar</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">${S.drivers.length ? "Sin coincidencias." : "<b>Drivers sin revisar</b>Pulsa “Revisar drivers” para leer los instalados."}</td></tr>`;
+}
+
+function drawChart() {
+  const since = Date.now() - days * 864e5;
+  const rows = S.performance.filter((r) => new Date(r.fecha) >= since);
+  const svg = $("chart");
+  $("chartEmpty").hidden = rows.length > 0;
+  svg.parentElement.hidden = !rows.length;
+  if (!rows.length) return;
+  const W = 600, H = 200, pt = 8, pb = 18;
+  const t0 = since, t1 = Date.now();
+  const x = (r) => ((new Date(r.fecha) - t0) / (t1 - t0)) * W;
+  const y = (v) => pt + (1 - v / 100) * (H - pt - pb);
+  const line = (k) => rows.map((r, i) => `${i ? "L" : "M"}${x(r).toFixed(1)},${y(r[k]).toFixed(1)}`).join(" ");
+  const area = (k) => `${line(k)} L${x(rows.at(-1)).toFixed(1)},${H - pb} L${x(rows[0]).toFixed(1)},${H - pb} Z`;
+  const grid = [0, 50, 100].map((v) => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)" vector-effect="non-scaling-stroke"/>`).join("");
+  svg.innerHTML = `<defs>
+      <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".25"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".22"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>` + grid +
+    `<path d="${area("uso_ram")}" fill="url(#gr)"/><path d="${area("uso_cpu")}" fill="url(#gc)"/>` +
+    `<path d="${line("uso_ram")}" fill="none" stroke="var(--violet)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<path d="${line("uso_cpu")}" fill="none" stroke="var(--ice)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<line id="cursor" y1="${pt}" y2="${H - pb}" stroke="rgba(255,255,255,.25)" vector-effect="non-scaling-stroke" visibility="hidden"/>`;
+  svg.onmousemove = (e) => {
+    const box = svg.getBoundingClientRect(), px = ((e.clientX - box.left) / box.width) * W;
+    const r = rows.reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a);
+    const c = svg.querySelector("#cursor"); c.setAttribute("x1", x(r)); c.setAttribute("x2", x(r)); c.setAttribute("visibility", "visible");
+    const tip = $("tip"); tip.hidden = false; tip.style.left = (x(r) / W) * box.width + "px"; tip.style.top = (y(Math.max(r.uso_cpu, r.uso_ram)) / H) * box.height + "px";
+    tip.innerHTML = `${fmt(r.fecha)} · <span style="color:var(--ice)">CPU ${Math.round(r.uso_cpu)}%</span> · <span style="color:var(--violet)">RAM ${Math.round(r.uso_ram)}%</span>`;
+  };
+  svg.onmouseleave = () => { $("tip").hidden = true; svg.querySelector("#cursor")?.setAttribute("visibility", "hidden"); };
+}
+
+async function busy(btn, fn) {
+  const html = btn?.innerHTML;
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${btn.classList.contains("big") ? "Optimizando…" : ""}`; }
+  try { await fn(); } catch { toast("No se pudo completar la acción.", true); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = html; } }
+  load();
+}
+
+document.addEventListener("click", (e) => {
+  const seg = e.target.closest(".seg button");
+  if (seg) {
+    seg.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === seg));
+    if (seg.dataset.days) { days = +seg.dataset.days; S && drawChart(); }
+    if (seg.dataset.f) { drvTab = seg.dataset.f; S && renderDrivers(); }
+    return;
+  }
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.act === "optimize") busy(b, async () => {
+    const r = await call("POST", "/optimize");
+    toast(`Listo: ${mb(r.impacto_limpieza)} liberados · ${r.drivers} drivers revisados (${r.obsoletos} viejos)`);
+  });
+  if (d.act === "perf") busy(b, async () => { const r = await call("POST", "/performance"); toast(`CPU ${Math.round(r.uso_cpu)}% · RAM ${Math.round(r.uso_ram)}%`); });
+  if (d.act === "cleanup") busy(b, async () => { const r = await call("POST", "/cleanup"); toast(`${mb(r.impacto_limpieza)} liberados`); });
+  if (d.act === "sync") busy(b, async () => {
+    const r = await call("POST", "/drivers/sync");
+    r.success ? toast(`${r.total} drivers, ${r.obsoletos} obsoletos`) : toast("Error: " + r.error, true);
+  });
+  if (d.act === "backupobs") busy(b, async () => { const r = await call("POST", "/drivers/backup-obsolete"); toast(`${r.ok} de ${r.total} drivers respaldados`, r.ok < r.total); });
+  if (d.backup) busy(b, async () => { const r = await call("POST", `/drivers/${d.backup}/backup`); r.success ? toast("Respaldado en " + r.ruta) : toast(r.error, true); });
+  if (d.act === "schedule") busy(b, async () => {
+    const r = await call("POST", "/maintenances", { tipo: $("mTipo").value, fecha_programada: $("mFecha").value, repetir: $("mRep").value });
+    r.success ? toast("Programado") : toast(r.error, true);
+  });
+  if (d.run) busy(b, async () => { const r = await call("POST", `/maintenances/${d.run}/run`); toast(r.resultado || r.error, !r.success); });
+  if (d.del) busy(b, () => call("DELETE", `/maintenances/${d.del}`));
+  if (d.read) busy(b, () => call("POST", "/alerts/read", { id: +d.read }));
+  if (d.act === "readall") busy(b, () => call("POST", "/alerts/read", {}));
+  if (d.act === "savefreq") busy(b, async () => { await call("PUT", "/config", { frecuencia_actualizacion: +$("freq").value }); toast("Guardado"); });
+  if (d.act === "addsc") {
+    const url = $("scUrl").value.trim();
+    if (!/^https?:\/\//i.test(url)) return toast("La URL debe empezar por http:// o https://", true);
+    const list = [...S.config.accesos_directos, { nombre: $("scName").value.trim(), url }];
+    busy(b, async () => { await call("PUT", "/config", { accesos_directos: list }); $("scName").value = $("scUrl").value = ""; });
+  }
+  if (d.rmsc) {
+    const list = S.config.accesos_directos.filter((_, i) => i !== +d.rmsc);
+    busy(b, () => call("PUT", "/config", { accesos_directos: list }));
+  }
+});
+$("drvFilter").addEventListener("input", () => S && renderDrivers());
+
+load();
+</script>
+</body>
+</html>
